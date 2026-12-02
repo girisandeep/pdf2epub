@@ -1,0 +1,234 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: pdf2epub conversion service
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [arm64]
+    Timeout: 30
+    MemorySize: 256
+    Environment:
+      Variables:
+        BUCKET: !Ref FilesBucket
+        JOBS_TABLE: !Ref JobsTable
+        USERS_TABLE: !Ref UsersTable
+
+Parameters:
+  StripeSecretKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+  StripeWebhookSecret:
+    Type: String
+    NoEcho: true
+    Default: ""
+
+Resources:
+  # ---------- Storage ----------
+  FilesBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: CleanupUploads
+            Prefix: uploads/
+            Status: Enabled
+            ExpirationInDays: 1
+          - Id: CleanupResults
+            Prefix: results/
+            Status: Enabled
+            ExpirationInDays: 7
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins: ["*"]
+            AllowedMethods: [PUT, GET]
+            AllowedHeaders: ["*"]
+            MaxAge: 3600
+
+  JobsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: job_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: job_id
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  UsersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: api_key
+          AttributeType: S
+      KeySchema:
+        - AttributeName: api_key
+          KeyType: HASH
+
+  # ---------- API ----------
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: v1
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowHeaders: ["Content-Type", "X-Api-Key"]
+        AllowMethods: ["GET", "POST", "OPTIONS"]
+
+  # ---------- Functions ----------
+  RequestUploadFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handler.request_upload
+      CodeUri: .
+      Policies:
+        - S3CrudPolicy: {BucketName: !Ref FilesBucket}
+        - DynamoDBCrudPolicy: {TableName: !Ref JobsTable}
+        - DynamoDBReadPolicy: {TableName: !Ref UsersTable}
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /convert
+            Method: POST
+
+  StartConversionFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handler.start_conversion
+      CodeUri: .
+      MemorySize: 512
+      Timeout: 60
+      Environment:
+        Variables:
+          CONVERT_FUNCTION: !Ref ConvertFn
+      Policies:
+        - S3ReadPolicy: {BucketName: !Ref FilesBucket}
+        - DynamoDBCrudPolicy: {TableName: !Ref JobsTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref UsersTable}
+        - LambdaInvokePolicy: {FunctionName: !Ref ConvertFn}
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /jobs/{id}/start
+            Method: POST
+
+  ConvertFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      MemorySize: 1024
+      Timeout: 900
+      Policies:
+        - S3CrudPolicy: {BucketName: !Ref FilesBucket}
+        - DynamoDBCrudPolicy: {TableName: !Ref JobsTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref UsersTable}
+    Metadata:
+      DockerTag: converter
+      DockerContext: ../
+      Dockerfile: service/Dockerfile
+
+  GetJobFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handler.get_job
+      CodeUri: .
+      Policies:
+        - S3ReadPolicy: {BucketName: !Ref FilesBucket}
+        - DynamoDBReadPolicy: {TableName: !Ref JobsTable}
+        - DynamoDBReadPolicy: {TableName: !Ref UsersTable}
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /jobs/{id}
+            Method: GET
+
+  GetAccountFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handler.get_account
+      CodeUri: .
+      Policies:
+        - DynamoDBReadPolicy: {TableName: !Ref UsersTable}
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /me
+            Method: GET
+
+  # ---------- Stripe ----------
+  CreateApiKeyFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: stripe_webhook.create_api_key
+      CodeUri: .
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref UsersTable}
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /signup
+            Method: POST
+
+  CreateCheckoutFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: stripe_webhook.create_checkout
+      CodeUri: .
+      Environment:
+        Variables:
+          STRIPE_SECRET_KEY: !Ref StripeSecretKey
+      Policies:
+        - DynamoDBReadPolicy: {TableName: !Ref UsersTable}
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /buy
+            Method: POST
+
+  StripeWebhookFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: stripe_webhook.handle_webhook
+      CodeUri: .
+      Environment:
+        Variables:
+          STRIPE_SECRET_KEY: !Ref StripeSecretKey
+          STRIPE_WEBHOOK_SECRET: !Ref StripeWebhookSecret
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref UsersTable}
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /stripe/webhook
+            Method: POST
+
+Outputs:
+  ApiUrl:
+    Description: API endpoint
+    Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com/v1"
+  BucketName:
+    Value: !Ref FilesBucket
