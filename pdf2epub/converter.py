@@ -12,7 +12,7 @@ import pymupdf
 from . import analyze as A
 from .epub import Chapter, EpubBook, NavEntry, write_epub
 from .html import write_html
-from .extract import OcrEngine, extract_page
+from .extract import OcrEngine, extract_page, _xref_cache
 from .layout import reading_order
 from .model import Block, FootnoteDef
 from .mathml import equation_number
@@ -529,6 +529,7 @@ def convert(src: str, dst: Optional[str] = None, options: Optional[ConversionOpt
     opts = options or ConversionOptions()
     dst = dst or os.path.splitext(src)[0] + ".epub"
     rep = ConversionReport(source=src, output=dst)
+    _xref_cache.clear()
     doc = pymupdf.open(src)
     if doc.needs_pass:
         raise PermissionError("PDF is password protected")
@@ -545,7 +546,7 @@ def convert(src: str, dst: Optional[str] = None, options: Optional[ConversionOpt
     if opts.ml != "off":
         from .ml import LayoutDetector
         regions = LayoutDetector(formulas=opts.mathml and opts.equations, tables=opts.ml_tables).detect(src, min(selected), max(selected))
-    body_size = _sample_body_size(doc, selected)
+    body_size = _sample_body_size(doc, selected) if regions is not None else 10.0
     for pno in selected:
         pd = extract_page(doc, pno, with_images=opts.images, ocr=ocr, ocr_mode=opts.ocr,
                           body_size=body_size, equations=opts.equations,

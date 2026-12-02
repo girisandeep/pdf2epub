@@ -358,14 +358,14 @@ def _ruled_tables(page: pymupdf.Page, words, area: float) -> list[TableItem]:
     return out
 
 
-def _extract_tables(page: pymupdf.Page, area: float) -> list[TableItem]:
+def _extract_tables(page: pymupdf.Page, area: float, tp=None) -> list[TableItem]:
     out: list[TableItem] = []
     try:
         found = page.find_tables()
     except Exception as e:  # pragma: no cover
         log.debug("find_tables failed on page %d: %s", page.number, e)
         return out
-    words = page.get_text("words")
+    words = page.get_text("words", textpage=tp)
     if not found.tables:
         return _ruled_tables(page, words, area)
     for t in found.tables:
@@ -421,6 +421,9 @@ def _render_clip(page: pymupdf.Page, bbox, dpi=200) -> tuple[bytes, int, int]:
     return pix.tobytes("png"), pix.width, pix.height
 
 
+_xref_cache: dict[int, tuple[bytes, str, str]] = {}
+
+
 def _extract_images(doc: pymupdf.Document, page: pymupdf.Page) -> list[ImageItem]:
     out: list[ImageItem] = []
     try:
@@ -437,27 +440,41 @@ def _extract_images(doc: pymupdf.Document, page: pymupdf.Page) -> list[ImageItem
         xref = info.get("xref", 0)
         tr = info.get("transform", (1, 0, 0, 1, 0, 0))
         rotated = abs(tr[1]) > 0.01 or abs(tr[2]) > 0.01
-        data, ext = b"", "png"
-        try:
-            if xref and not rotated:
-                ex = doc.extract_image(xref)
-                if ex and ex.get("smask", 0) == 0 and ex["ext"] in ("jpeg", "jpg", "png") \
-                        and ex.get("colorspace", 3) in (1, 3):
-                    data, ext = ex["image"], "jpg" if ex["ext"] in ("jpeg", "jpg") else "png"
-                elif ex:
-                    pix = pymupdf.Pixmap(doc, xref)
-                    if ex.get("smask", 0):
-                        pix = pymupdf.Pixmap(pix, pymupdf.Pixmap(doc, ex["smask"]))
-                    data = _png(pix)
-            if not data:
-                data, w, h = _render_clip(page, bb)
-        except Exception as e:
-            log.debug("image extract fallback p%d: %s", page.number, e)
+        data, ext, key = b"", "png", ""
+        if xref and not rotated and xref in _xref_cache:
+            data, ext, key = _xref_cache[xref]
+        else:
             try:
-                data, w, h = _render_clip(page, bb)
-            except Exception:
-                continue
-        key = hashlib.sha1(data).hexdigest()[:16]
+                if xref and not rotated:
+                    if info.get("has-mask"):
+                        smask_ref = doc.xref_get_key(xref, "SMask")
+                        if smask_ref[0] == "xref":
+                            smask_xref = int(smask_ref[1].split()[0])
+                            pix = pymupdf.Pixmap(doc, xref)
+                            pix = pymupdf.Pixmap(pix, pymupdf.Pixmap(doc, smask_xref))
+                            data = _png(pix)
+                    if not data:
+                        ex = doc.extract_image(xref)
+                        if ex and ex.get("smask", 0) == 0 and ex["ext"] in ("jpeg", "jpg", "png") \
+                                and ex.get("colorspace", 3) in (1, 3):
+                            data, ext = ex["image"], "jpg" if ex["ext"] in ("jpeg", "jpg") else "png"
+                        elif ex:
+                            pix = pymupdf.Pixmap(doc, xref)
+                            if ex.get("smask", 0):
+                                pix = pymupdf.Pixmap(pix, pymupdf.Pixmap(doc, ex["smask"]))
+                            data = _png(pix)
+                if not data:
+                    data, w, h = _render_clip(page, bb)
+            except Exception as e:
+                log.debug("image extract fallback p%d: %s", page.number, e)
+                try:
+                    data, w, h = _render_clip(page, bb)
+                except Exception:
+                    continue
+            digest = info.get("digest")
+            key = digest.hex()[:16] if digest else hashlib.sha1(data).hexdigest()[:16]
+            if xref and not rotated:
+                _xref_cache[xref] = (data, ext, key)
         out.append(ImageItem(bbox=bb, page=page.number, data=data, ext=ext, px_w=w, px_h=h, key=key))
     return out
 
@@ -703,14 +720,14 @@ def _structured_table(page: pymupdf.Page, r, words) -> Optional[TableItem]:
                      nrows=spec["nrows"], ncols=spec["ncols"])
 
 
-def _ml_tables(page: pymupdf.Page, regions, tables: list[TableItem], area: float) -> list[TableItem]:
+def _ml_tables(page: pymupdf.Page, regions, tables: list[TableItem], area: float, tp=None) -> list[TableItem]:
     """Keep PyMuPDF tables the model agrees with; rebuild tables the model sees but PyMuPDF missed."""
     treg = [r for r in regions if r.label == "table" and r.score >= 0.5]
     words = None
     structured: list[TableItem] = []
     for r in treg:
         if r.table:
-            words = words or page.get_text("words")
+            words = words or page.get_text("words", textpage=tp)
             t = _structured_table(page, r, words)
             if t is not None:
                 structured.append(t)
@@ -727,7 +744,7 @@ def _ml_tables(page: pymupdf.Page, regions, tables: list[TableItem], area: float
     for r in treg:
         if any(_overlap(t.bbox, r.bbox) > 0.3 * _area(r.bbox) for t in kept):
             continue
-        words = words or page.get_text("words")
+        words = words or page.get_text("words", textpage=tp)
         grid = _grid_from_words(words, r.bbox)
         if grid and len(grid) >= 2 and max(len(row) for row in grid) >= 2:
             kept.append(TableItem(bbox=r.bbox, page=page.number, rows=grid))
@@ -791,7 +808,8 @@ def extract_page(doc: pymupdf.Document, pno: int, *, with_images: bool = True,
     rect = page.rect
     pd = PageData(pno, rect.width, rect.height)
     flags = pymupdf.TEXT_PRESERVE_WHITESPACE | pymupdf.TEXT_MEDIABOX_CLIP
-    raw = _lines_from_dict(page.get_text("dict", flags=flags), pno)
+    tp = page.get_textpage(flags=flags)
+    raw = _lines_from_dict(page.get_text("dict", textpage=tp), pno)
     nchars = sum(len(l.text.strip()) for l in raw)
 
     images = _extract_images(doc, page) if with_images else []
@@ -830,9 +848,9 @@ def extract_page(doc: pymupdf.Document, pno: int, *, with_images: bool = True,
     elif covers and nchars >= 15:
         images = [i for i in images if i not in covers]           # decorative full-page background
 
-    tables = _extract_tables(page, page_area)
+    tables = _extract_tables(page, page_area, tp)
     if regions is not None:
-        tables = _ml_tables(page, regions, tables, page_area)
+        tables = _ml_tables(page, regions, tables, page_area, tp)
         raw = _drop_furniture(raw, regions)
     if tables:
         raw = [l for l in raw if not any(_inside(l.bbox, t.bbox, 0.5) for t in tables)]
