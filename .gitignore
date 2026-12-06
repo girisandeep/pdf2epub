@@ -6,3 +6,6 @@ __pycache__/
 .DS_Store
 tests/corpus/*/
 examples/
+
+# Private hosted service lives in a separate repo
+service/
