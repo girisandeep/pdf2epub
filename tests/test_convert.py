@@ -187,6 +187,28 @@ def test_latex_to_mathml_guards():
     assert to_mathml(r"x = y", "completely unrelated words") is None                  # does not match the PDF text
     assert equation_number("L(x) = y (12)") == "(12)" and equation_number("no number") is None
 
+    # balanced delimiters: unmatched \left gets \right. appended
+    unmatched = to_mathml(r"p(\left( x_{t-1} | x_t \right) = \mathcal{N}\left( x; \mu, \sigma^2",
+                          "p x t 1 x t N x mu sigma 2")
+    assert unmatched is not None
+    etree.fromstring(unmatched.encode())
+
+    # cases environment
+    cases = to_mathml(r"\begin{cases} x & \text{if } y > 0 \\ 0 & \text{otherwise} \end{cases}",
+                      "x if y 0 0 otherwise")
+    assert cases and "<mtable" in cases
+    etree.fromstring(cases.encode())
+
+    # underbrace (stripped, formula still converts)
+    ub = to_mathml(r"a + \underbrace{b + c}_{n} + d", "a b c n d")
+    assert ub is not None
+    etree.fromstring(ub.encode())
+
+    # spaced prose prefix is stripped
+    prose_prefix = to_mathml(r"w e s e t \alpha_t = 1 - \beta_t", "we set alpha t 1 beta t")
+    assert prose_prefix is not None
+    etree.fromstring(prose_prefix.encode())
+
 
 def test_ml_formula_latex_becomes_mathml(pdfs, monkeypatch):
     pytest.importorskip("latex2mathml")
