@@ -527,10 +527,8 @@ def render_blocks(blocks: list[Block], ctx: RenderCtx, *, heading_id,
                     tag = f'<span class="eqno">{escape(no)}</span>' if no else ""
                     html.append(f'<div class="equation mathml"{aid}>{mathml}{tag}</div>')
                 else:
-                    no = equation_number(im.alt)
-                    tag = f'<span class="eqno">{escape(no)}</span>' if no else ""
                     html.append(f'<div class="equation"{aid}><img class="equation" src="{href}" alt={quoteattr(im.alt[:300])} '
-                                f'role="img" style="width:{w:.2f}em"/>{tag}</div>')
+                                f'role="img" style="width:{w:.2f}em"/></div>')
             elif href:
                 cap = inline_html(b.caption, ctx) if b.caption else ""
                 alt = quoteattr(_plain(b.caption, ctx)[:200] if b.caption else (im.alt[:200] if im.alt else "Figure"))
