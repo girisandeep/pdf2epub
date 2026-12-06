@@ -336,7 +336,8 @@ def inline_html(lines: list[Line], ctx: RenderCtx, *, strip_bold=False, footnote
         if sup and footnote_sink is not None and ctx.footnotes and not st[5]:
             pg = _page_of(lines, core)
             keys = [core] if (pg, core) in ctx.footnotes else (
-                list(core) if all(ch in FN_SYMBOLS for ch in core) else [])
+                list(core) if all(ch in FN_SYMBOLS for ch in core) else
+                list(core) if len(core) <= 4 and any(ch in FN_SYMBOLS for ch in core) else [])
             parts, any_ref = [], False
             for k in keys:
                 fn = ctx.footnotes.get((pg, k))
