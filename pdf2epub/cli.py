@@ -27,7 +27,7 @@ def main(argv=None) -> int:
     ap.add_argument("--ml", action="store_true", help="use the deep-learning layout model (needs: pip install docling)")
     ap.add_argument("--no-ml-tables", action="store_true", help="with --ml: skip the table-structure model")
     ap.add_argument("--mathml", action="store_true",
-                    help="with --ml: recognise equations as LaTeX and emit MathML (~30 s/formula on CPU, cached; image fallback)")
+                    help="recognise equations as LaTeX and emit MathML (needs transformers+torch or unimernet-onnx; image fallback)")
     ap.add_argument("--no-equations", action="store_true", help="leave equations as plain text instead of images")
     ap.add_argument("--ignore-outline", action="store_true", help="do not use the PDF bookmarks to find headings")
     ap.add_argument("--report", help="write a JSON conversion report to this path")

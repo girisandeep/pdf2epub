@@ -1,4 +1,4 @@
-"""Optional deep-learning layout analysis (Docling's layout model, RT-DETR based, MIT licensed).
+"""Optional deep-learning layout analysis (Docling's layout model, RT-DETRv2 based, Apache-2.0).
 
 The model only supplies *regions and labels* (title, section_header, text, list_item, caption,
 footnote, formula, picture, table, page_header, page_footer, code ...).  All text, fonts and
@@ -17,7 +17,7 @@ from dataclasses import dataclass
 log = logging.getLogger("pdf2epub")
 
 CACHE_DIR = os.path.join(os.path.expanduser("~"), ".cache", "pdf2epub", "layout")
-MODEL_TAG = "docling-layout-heron/v1"
+MODEL_TAG = "docling-layout-heron-101/v1"
 
 
 @dataclass
@@ -35,12 +35,16 @@ class LayoutDetector:
                  tables: bool = False):
         try:
             from docling.datamodel.base_models import InputFormat
-            from docling.datamodel.pipeline_options import PdfPipelineOptions
+            from docling.datamodel.layout_model_specs import DOCLING_LAYOUT_HERON_101
+            from docling.datamodel.pipeline_options import LayoutOptions, PdfPipelineOptions
             from docling.document_converter import DocumentConverter, PdfFormatOption
         except ImportError as e:
             raise ImportError("ML layout analysis needs Docling: pip install docling") from e
         self.min_score, self.cache, self.formulas, self.tables = min_score, cache, formulas, tables
-        opts = PdfPipelineOptions(do_ocr=False, do_table_structure=tables, do_formula_enrichment=formulas)
+        opts = PdfPipelineOptions(
+            do_ocr=False, do_table_structure=tables, do_formula_enrichment=formulas,
+            layout_options=LayoutOptions(model_spec=DOCLING_LAYOUT_HERON_101),
+        )
         if tables:
             from docling.datamodel.pipeline_options import TableFormerMode
             opts.table_structure_options.mode = TableFormerMode.ACCURATE
