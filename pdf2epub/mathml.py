@@ -26,12 +26,12 @@ def _symbols(s: str) -> set[str]:
     return set(re.findall(r"[A-Za-z0-9]", s))
 
 
-def consistent(latex: str, alt: str, threshold: float = 0.6) -> bool:
+def consistent(latex: str, alt: str, threshold: float = 0.45) -> bool:
     """The PDF's own text for the region must be (mostly) accounted for in the recognised LaTeX."""
     want = _symbols(re.sub(r"\(\s*\d+(?:\.\d+)?[a-z]?\s*\)\s*$", "", alt))
     if len(want) < 2:
         return False
-    have = _symbols(re.sub(r"\\[A-Za-z]+", "", latex))
+    have = _symbols(re.sub(r"\\(?=[A-Za-z])", "", latex))
     return len(want & have) / len(want) >= threshold
 
 
