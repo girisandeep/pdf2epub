@@ -112,6 +112,42 @@ def footnotes(path: str) -> None:
     c.save()
 
 
+def symbol_footnotes(path: str) -> None:
+    """Author line with ∗ footnote symbol adjacent to affiliation number (e.g. ∗1)."""
+    c = canvas.Canvas(path, pagesize=letter)
+    W, _ = letter
+    cx = W / 2
+    c.setFont("Helvetica-Bold", 18)
+    c.drawCentredString(cx, 700, "A Paper with Symbol Footnotes")
+    c.setFont("Times-Roman", 11)
+    x = cx - c.stringWidth("Alice Smith", "Times-Roman", 11) / 2
+    c.drawString(x, 670, "Alice Smith")
+    x2 = x + c.stringWidth("Alice Smith", "Times-Roman", 11)
+    c.setFont("Times-Roman", 7)
+    c.drawString(x2, 675, "∗")  # ∗ as superscript
+    c.drawString(x2 + 5, 675, "1")
+    c.setFont("Times-Roman", 11)
+    c.drawString(x2 + 10, 670, " and Bob Jones")
+    x3 = x2 + 10 + c.stringWidth(" and Bob Jones", "Times-Roman", 11)
+    c.setFont("Times-Roman", 7)
+    c.drawString(x3, 675, "∗")
+    c.drawString(x3 + 5, 675, "2")
+    c.setFont("Times-Roman", 9)
+    c.drawCentredString(cx, 650, "1University of Testing  2Institute of Research")
+    c.setFont("Helvetica-Bold", 13)
+    c.drawString(72, 620, "Abstract")
+    c.setFont("Times-Roman", 11)
+    c.drawString(72, 600, LOREM)
+    c.drawString(72, 570, LOREM)
+    c.line(72, 120, 200, 120)
+    c.setFont("Times-Roman", 7)
+    c.drawString(72, 111, "∗")
+    c.setFont("Times-Roman", 8)
+    c.drawString(78, 108, "Equal contribution.")
+    c.showPage()
+    c.save()
+
+
 if __name__ == "__main__":
     import sys, os
     out = sys.argv[1]
@@ -119,6 +155,7 @@ if __name__ == "__main__":
     book(f"{out}/book.pdf"); two_column(f"{out}/twocol.pdf"); hyphenated(f"{out}/hyphen.pdf"); footnotes(f"{out}/footnotes.pdf")
     equations(f"{out}/equations.pdf"); crossrefs(f"{out}/crossrefs.pdf")
     bibliography(f"{out}/bibliography.pdf"); algorithm(f"{out}/algorithm.pdf")
+    symbol_footnotes(f"{out}/symbol_footnotes.pdf")
 
 
 def equations(path: str) -> None:

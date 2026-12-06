@@ -25,6 +25,7 @@ def pdfs(tmp_path_factory):
     make_pdfs.bibliography(str(d / "bibliography.pdf"))
     make_pdfs.algorithm(str(d / "algorithm.pdf"))
     make_pdfs.multi_author(str(d / "multi_author.pdf"))
+    make_pdfs.symbol_footnotes(str(d / "symbol_footnotes.pdf"))
     return d
 
 
@@ -88,6 +89,23 @@ def test_footnotes_linked(pdfs):
     assert len(ref) == 1 and len(note) == 1 and rep.footnotes == 1
     assert ref[0].get("href") == "#" + note[0].get("id")
     assert "text of the first footnote" in "".join(note[0].itertext())
+
+
+def test_symbol_footnotes(pdfs):
+    """Footnote symbol ∗ adjacent to affiliation number must still be linked."""
+    rep, chapters, z = run(pdfs, "symbol_footnotes")
+    ch = chapters[0]
+    ref = ch.xpath("//x:a[@*[local-name()='type']='noteref']", namespaces=NS)
+    note = ch.xpath("//x:aside[@*[local-name()='type']='footnote']", namespaces=NS)
+    assert len(ref) >= 1 and len(note) >= 1 and rep.footnotes >= 1
+    assert "Equal contribution" in "".join(note[0].itertext())
+    OPF_NS = {"opf": "http://www.idpf.org/2007/opf", "dc": "http://purl.org/dc/elements/1.1/"}
+    opf = etree.fromstring(z.read("OEBPS/content.opf"))
+    creator = opf.xpath("//dc:creator/text()", namespaces=OPF_NS)
+    assert creator
+    assert "∗" not in creator[0], "superscript ∗ should not be in author metadata"
+    assert "1" not in creator[0].replace("Smith1", "").replace("Jones2", ""), \
+        "affiliation numbers should not be in author metadata"
 
 
 def test_page_selection_and_options(pdfs):
