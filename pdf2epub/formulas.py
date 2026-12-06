@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import io
 import logging
+import re
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -19,6 +20,60 @@ if TYPE_CHECKING:
 log = logging.getLogger("pdf2epub")
 
 _FORMULA_PROMPT = "<formula>"
+
+_SPACED_WORD = re.compile(r"(?<![\\{])(?:([A-Za-z]) ){3,}([A-Za-z])(?![}])")
+
+
+def _clean_model_latex(raw: str) -> str:
+    """Post-process model output: strip location tags and fix spaced-out function names."""
+    s = re.sub(r"<loc_\d+>", "", raw).strip()
+    def _collapse_spaced(m: re.Match) -> str:
+        word = m.group(0).replace(" ", "")
+        known = {"Attention", "softmax", "concat", "where", "otherwise", "diag",
+                 "log", "exp", "sin", "cos", "tan", "max", "min", "det", "dim",
+                 "Var", "Cov", "argmax", "argmin", "tanh", "sigmoid", "ReLU"}
+        if word in known:
+            return rf"\operatorname{{{word}}}"
+        return word
+    s = _SPACED_WORD.sub(_collapse_spaced, s)
+    return s
+
+
+def latex_to_alt(latex: str) -> str:
+    """Convert LaTeX to a readable alt text string for accessibility."""
+    s = latex
+    s = re.sub(r"\\(?:operatorname|mathrm|text|textrm|mbox)\s*\{([^{}]*)\}", r"\1", s)
+    s = re.sub(r"\\(?:mathbb|mathcal|mathbf|mathit|boldsymbol)\s*\{([^{}]*)\}", r"\1", s)
+    s = re.sub(r"\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}", r"(\1)/(\2)", s)
+    s = re.sub(r"\\sqrt\s*\{([^{}]*)\}", r"sqrt(\1)", s)
+    s = re.sub(r"\\(?:left|right)\s*[|()[\]{}\\.]", "", s)
+    s = re.sub(r"\\(?:alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega)", lambda m: m.group(0)[1:], s)
+    s = re.sub(r"\\(?:Alpha|Beta|Gamma|Delta|Epsilon|Zeta|Eta|Theta|Iota|Kappa|Lambda|Mu|Nu|Xi|Pi|Rho|Sigma|Tau|Upsilon|Phi|Chi|Psi|Omega)", lambda m: m.group(0)[1:], s)
+    s = re.sub(r"\\(?:infty)", "infinity", s)
+    s = re.sub(r"\\(?:partial)", "d", s)
+    s = re.sub(r"\\(?:nabla)", "nabla", s)
+    s = re.sub(r"\\(?:cdot|cdots)", "...", s)
+    s = re.sub(r"\\(?:ldots|dots)", "...", s)
+    s = re.sub(r"\\(?:times)", "x", s)
+    s = re.sub(r"\\(?:leq|le)", "<=", s)
+    s = re.sub(r"\\(?:geq|ge)", ">=", s)
+    s = re.sub(r"\\(?:neq|ne)", "!=", s)
+    s = re.sub(r"\\(?:approx)", "~=", s)
+    s = re.sub(r"\\(?:pm)", "+-", s)
+    s = re.sub(r"\\(?:sum)", "sum", s)
+    s = re.sub(r"\\(?:prod)", "prod", s)
+    s = re.sub(r"\\(?:int)", "integral", s)
+    s = re.sub(r"\\(?:rightarrow|to)", "->", s)
+    s = re.sub(r"\\(?:leftarrow)", "<-", s)
+    s = re.sub(r"\\(?:Rightarrow|implies)", "=>", s)
+    s = re.sub(r"\\(?:forall)", "for all", s)
+    s = re.sub(r"\\(?:exists)", "there exists", s)
+    s = re.sub(r"\\(?:in)", "in", s)
+    s = re.sub(r"\\[A-Za-z]+", "", s)
+    s = re.sub(r"[{}]", "", s)
+    s = s.replace("^", "^").replace("_", "_")
+    s = re.sub(r"\s+", " ", s).strip()
+    return s
 
 
 class FormulaRecognizer:
@@ -98,15 +153,15 @@ class FormulaRecognizer:
             self._load()
             img = Image.open(io.BytesIO(image_data)).convert("RGB")
             if self._backend == "codeformula":
-                return self._recognize_codeformula(img)
+                raw = self._recognize_codeformula(img)
             else:
-                return self._recognize_unimernet(img)
+                raw = self._recognize_unimernet(img)
+            return _clean_model_latex(raw)
         except Exception as e:
             log.debug("Formula recognition failed: %s", e)
             return ""
 
     def _recognize_codeformula(self, img) -> str:
-        import re
         import torch
         messages = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": _FORMULA_PROMPT}]}]
         text = self._processor.apply_chat_template(messages, add_generation_prompt=True)
@@ -118,8 +173,7 @@ class FormulaRecognizer:
         for stop in ("</formula>", "</doctag>", "<end_of_utterance>"):
             if stop in result:
                 result = result[:result.index(stop)]
-        result = re.sub(r"<loc_\d+>", "", result)
-        return result.strip()
+        return result
 
     def _recognize_unimernet(self, img) -> str:
         result = self._model.predict(img)
@@ -128,7 +182,7 @@ class FormulaRecognizer:
         return str(result) if result else ""
 
     def recognize_images(self, images: list[ImageItem]) -> None:
-        """Attach LaTeX to equation ImageItems that don't already have it."""
+        """Attach LaTeX and improved alt text to equation ImageItems."""
         if not self.available:
             return
         for img in images:
@@ -136,3 +190,6 @@ class FormulaRecognizer:
                 latex = self.recognize(img.data)
                 if latex:
                     img.latex = latex
+                    better_alt = latex_to_alt(latex)
+                    if len(better_alt) > 5:
+                        img.alt = better_alt

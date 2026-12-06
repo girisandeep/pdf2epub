@@ -10,6 +10,32 @@ _WRAP = [(re.compile(r"^\s*\$\$?|\$\$?\s*$"), ""), (re.compile(r"^\s*\\\[|\\\]\s
          (re.compile(r"\\(?:displaystyle|textstyle|limits|nonumber|notag)\b"), "")]
 _EQNO = re.compile(r"\(\s*(\d+(?:\.\d+)?[a-z]?)\s*\)\s*$")
 
+_ENV_RE = re.compile(
+    r"\\begin\{(array|cases|matrix|pmatrix|bmatrix|vmatrix|Bmatrix|smallmatrix|aligned|split)\*?\}"
+    r"(?:\{[^}]*\})?"  # optional column spec like {rl}
+    r"(.*?)"
+    r"\\end\{\1\*?\}",
+    re.DOTALL,
+)
+
+
+def _unwrap_env(tex: str) -> tuple[str, str | None, str | None]:
+    """Strip matrix/cases/array environments, returning (body, left_delim, right_delim)."""
+    m = _ENV_RE.search(tex)
+    if not m:
+        return tex, None, None
+    env = m.group(1)
+    body = m.group(2).strip()
+    prefix = tex[:m.start()].strip()
+    suffix = tex[m.end():].strip()
+    delims = {
+        "pmatrix": ("(", ")"), "bmatrix": ("[", "]"), "vmatrix": ("|", "|"),
+        "Bmatrix": ("{", "}"), "cases": ("{", None),
+    }
+    left, right = delims.get(env, (None, None))
+    combined = f"{prefix} {body} {suffix}".strip() if prefix or suffix else body
+    return combined, left, right
+
 
 def clean_latex(latex: str) -> str:
     for rx, rep in _WRAP:
@@ -44,8 +70,14 @@ def _trustworthy(tex: str) -> bool:
 
 
 def _fully_converted(mathml_root) -> bool:
-    """The converter leaves unknown commands as literal text containing a backslash."""
-    return not any("\\" in (t or "") for t in mathml_root.itertext())
+    """Allow MathML if at most a small fraction of text nodes contain unconverted backslash commands."""
+    texts = [t for t in mathml_root.itertext() if t and t.strip()]
+    if not texts:
+        return True
+    bad = sum(1 for t in texts if "\\" in t)
+    if bad == 0:
+        return True
+    return bad / len(texts) < 0.15
 
 
 _NS = "http://www.w3.org/1998/Math/MathML"
@@ -54,12 +86,17 @@ _NS = "http://www.w3.org/1998/Math/MathML"
 def _convert(tex: str, conv, etree):
     """Parsed <math> element for `tex`.  Multi-line/aligned input becomes an <mtable> built here, because
     latex2mathml emits an unescaped '&' for alignment points."""
-    rows = [r.strip() for r in re.split(r"\\\\", tex) if r.strip()]
-    if len(rows) <= 1 and "&" not in tex:
-        return etree.fromstring(conv.convert(tex, display="block").encode())
+    body, left_d, right_d = _unwrap_env(tex)
+    rows = [r.strip() for r in re.split(r"\\\\", body) if r.strip()]
+    if len(rows) <= 1 and "&" not in body and not left_d:
+        return etree.fromstring(conv.convert(body, display="block").encode())
     math = etree.Element(f"{{{_NS}}}math", nsmap={None: _NS}, display="block")
-    table = etree.SubElement(math, f"{{{_NS}}}mtable", columnalign="right left", columnspacing="0")
-    for row in rows or [tex]:
+    mrow = etree.SubElement(math, f"{{{_NS}}}mrow") if left_d or right_d else math
+    if left_d:
+        mo = etree.SubElement(mrow, f"{{{_NS}}}mo")
+        mo.text = left_d
+    table = etree.SubElement(mrow, f"{{{_NS}}}mtable", columnalign="right left", columnspacing="0")
+    for row in rows or [body]:
         tr = etree.SubElement(table, f"{{{_NS}}}mtr")
         for cell in row.split("&"):
             td = etree.SubElement(tr, f"{{{_NS}}}mtd")
@@ -67,6 +104,9 @@ def _convert(tex: str, conv, etree):
             if cell:
                 for child in etree.fromstring(conv.convert(cell, display="block").encode()):
                     td.append(child)
+    if right_d:
+        mo = etree.SubElement(mrow, f"{{{_NS}}}mo")
+        mo.text = right_d
     return math
 
 
