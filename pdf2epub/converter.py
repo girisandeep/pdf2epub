@@ -101,6 +101,14 @@ _INSTITUTION_RE = re.compile(
 
 _AUTHOR_JUNK = re.compile(r"[∗†‡§¶\d,]+$")
 
+
+def _nosup_text(lines) -> str:
+    """Join line text excluding superscript spans (strips affiliation markers like ∗1)."""
+    parts = []
+    for l in lines:
+        parts.append("".join(s.text for s in l.spans if not s.sup).strip())
+    return " ".join(p for p in parts if p)
+
 _SECTION_START = re.compile(
     r"^(abstract|introduction|contents|1\s|1\.\s|§1)", re.I)
 
@@ -204,7 +212,7 @@ def _extract_authors(blocks: list[Block], body_size: float) -> Optional[str]:
         if len(b.lines) >= 2:
             line_names = []
             for line in b.lines:
-                lt = line.text.strip()
+                lt = _nosup_text([line])
                 if not lt or _INSTITUTION_RE.search(lt) or "@" in lt:
                     break
                 n = _is_name(lt)
@@ -214,7 +222,7 @@ def _extract_authors(blocks: list[Block], body_size: float) -> Optional[str]:
                 authors.extend(line_names)
                 continue
         # Whole-block checks
-        t = b.text.strip()
+        t = _nosup_text(b.lines)
         if _INSTITUTION_RE.search(t):
             continue
         if "@" in t or t.startswith("http"):
