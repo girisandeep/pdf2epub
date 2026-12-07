@@ -175,10 +175,22 @@ class FormulaRecognizer:
             return ""
 
     def _recognize_rapid(self, image_data: bytes) -> str:
-        latex, _ = self._model(image_data)
+        import signal
+
+        def _timeout_handler(signum, frame):
+            raise TimeoutError
+
+        old = signal.signal(signal.SIGALRM, _timeout_handler)
+        signal.alarm(3)
+        try:
+            latex, _ = self._model(image_data)
+        except (TimeoutError, Exception):
+            return ""
+        finally:
+            signal.alarm(0)
+            signal.signal(signal.SIGALRM, old)
         if not latex:
             return ""
-        # Guard against hallucinated repeating tokens
         if re.search(r"(.{3,}?)\1{4,}", latex):
             return ""
         return latex
@@ -202,7 +214,7 @@ class FormulaRecognizer:
         if not self.available:
             return
         for img in images:
-            if img.kind == "equation" and not img.latex and img.data:
+            if img.kind == "equation" and not img.latex and img.data and len(img.data) > 200:
                 latex = self.recognize(img.data)
                 if latex:
                     img.latex = latex
