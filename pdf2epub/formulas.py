@@ -93,6 +93,14 @@ class FormulaRecognizer:
 
     def _detect_backend(self) -> bool:
         try:
+            from transformers import AutoModelForImageTextToText, AutoProcessor  # noqa: F401
+            import torch  # noqa: F401
+            if torch.cuda.is_available() or torch.backends.mps.is_available():
+                self._backend = "codeformula"
+                return True
+        except ImportError:
+            pass
+        try:
             from rapid_latex_ocr import LaTeXOCR  # noqa: F401
             self._backend = "rapid"
             return True
