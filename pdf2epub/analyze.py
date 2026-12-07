@@ -248,7 +248,16 @@ def extract_footnotes(page: PageData, stats: DocStats,
                     sup_marks.add(t)
                     if all(ch in FN_SYMBOLS for ch in t):
                         sup_marks.update(t)
-    defs = [d for d in defs if d.marker in sup_marks]      # unmatched notes stay in the normal text flow
+    def _real_footnote(d: FootnoteDef) -> bool:
+        if d.marker not in sup_marks:
+            return False
+        text = " ".join("".join(s.text for s in l.spans) for l in d.lines).strip()
+        text = text.lstrip(d.marker).strip()
+        words = re.findall(r"[a-zA-Z]{2,}", text)
+        if len(words) < 2 and len(text) < 20:
+            return False
+        return True
+    defs = [d for d in defs if _real_footnote(d)]
     if not defs:
         return []
     zone_ids = {id(l) for d in defs for l in d.lines}
