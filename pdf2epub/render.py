@@ -482,6 +482,7 @@ def render_blocks(blocks: list[Block], ctx: RenderCtx, *, heading_id,
                 plain = b.text.replace("�", "").strip() if b.text else ""
                 if prev_eq and len(plain) < 20 and not re.match(r"[a-z]{3,}", plain.lower()):
                     _collapsed_eq_frag = True
+                    sink.clear()
                 else:
                     cls = ""
                     if all(l.italic for l in b.lines) and len(b.lines) >= 2:
