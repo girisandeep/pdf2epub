@@ -217,9 +217,9 @@ def test_latex_to_mathml_guards():
     assert cases and "<mtable" in cases
     etree.fromstring(cases.encode())
 
-    # underbrace (stripped, formula still converts)
+    # underbrace renders with notation intact
     ub = to_mathml(r"a + \underbrace{b + c}_{n} + d", "a b c n d")
-    assert ub is not None
+    assert ub is not None and "munder" in ub
     etree.fromstring(ub.encode())
 
     # spaced prose prefix is stripped

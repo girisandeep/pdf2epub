@@ -106,14 +106,6 @@ def _balance_delimiters(tex: str) -> str:
     return tex
 
 
-_UNDERBRACE = re.compile(r"\\underbrace\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}\s*_\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}")
-
-
-def _simplify_underbrace(tex: str) -> str:
-    """Replace \\underbrace{X}_{Y} with X (latex2mathml can't handle it)."""
-    return _UNDERBRACE.sub(r"\1", tex)
-
-
 _NS = "http://www.w3.org/1998/Math/MathML"
 
 
@@ -198,7 +190,6 @@ def to_mathml(latex: str, alt: str, altimg: str | None = None) -> str | None:
         if not tex or not _trustworthy(tex):
             return None
         tex = _balance_delimiters(tex)
-        tex = _simplify_underbrace(tex)
         root = _convert(tex, conv, etree)
         if not _fully_converted(root):                          # unknown commands are left as literal text
             return None
