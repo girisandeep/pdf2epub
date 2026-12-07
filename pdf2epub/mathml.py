@@ -7,7 +7,8 @@ from xml.sax.saxutils import quoteattr
 _WRAP = [(re.compile(r"^\s*\$\$?|\$\$?\s*$"), ""), (re.compile(r"^\s*\\\[|\\\]\s*$"), ""),
          (re.compile(r"\\begin\{(equation|align|gather|displaymath)\*?\}|\\end\{(equation|align|gather|displaymath)\*?\}"), ""),
          (re.compile(r"\\tag\*?\{[^}]*\}"), ""), (re.compile(r"\\label\{[^}]*\}"), ""),
-         (re.compile(r"\\(?:displaystyle|textstyle|limits|nonumber|notag)\b"), "")]
+         (re.compile(r"\\(?:displaystyle|textstyle|limits|nonumber|notag)\b"), ""),
+         (re.compile(r"\\[hv]space\*?\{[^}]*\}"), ""), (re.compile(r"\\hfill\b"), "")]
 _EQNO = re.compile(r"\(\s*(\d+(?:\.\d+)?[a-z]?)\s*\)\s*$")
 
 _ENV_RE = re.compile(
