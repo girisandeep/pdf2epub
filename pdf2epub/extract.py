@@ -287,8 +287,11 @@ def _grid_from_words(words, bbox) -> Optional[list[list[str]]]:
 def _ruled_tables(page: pymupdf.Page, words, area: float) -> list[TableItem]:
     """Detect booktabs-style tables from horizontal rules + word geometry."""
     pw = page.rect.width
+    drawings = page.get_drawings()
+    if len(drawings) > 10000:
+        return []
     rules: list[tuple[float, float, float]] = []  # (y, x0, x1)
-    for path in page.get_drawings():
+    for path in drawings:
         for item in path.get("items", []):
             if item[0] == "l":
                 p1, p2 = item[1], item[2]
@@ -358,14 +361,16 @@ def _ruled_tables(page: pymupdf.Page, words, area: float) -> list[TableItem]:
     return out
 
 
-def _extract_tables(page: pymupdf.Page, area: float, tp=None) -> list[TableItem]:
+def _extract_tables(page: pymupdf.Page, area: float, tp=None, ndrawings: int = -1) -> list[TableItem]:
     out: list[TableItem] = []
+    words = page.get_text("words", textpage=tp)
+    if ndrawings > 10000:
+        return _ruled_tables(page, words, area)
     try:
         found = page.find_tables()
     except Exception as e:  # pragma: no cover
         log.debug("find_tables failed on page %d: %s", page.number, e)
         return out
-    words = page.get_text("words", textpage=tp)
     if not found.tables:
         return _ruled_tables(page, words, area)
     for t in found.tables:
@@ -848,7 +853,11 @@ def extract_page(doc: pymupdf.Document, pno: int, *, with_images: bool = True,
     elif covers and nchars >= 15:
         images = [i for i in images if i not in covers]           # decorative full-page background
 
-    tables = _extract_tables(page, page_area, tp)
+    try:
+        ndrawings = len(page.get_drawings())
+    except Exception:
+        ndrawings = 0
+    tables = _extract_tables(page, page_area, tp, ndrawings=ndrawings)
     if regions is not None:
         tables = _ml_tables(page, regions, tables, page_area, tp)
         raw = _drop_furniture(raw, regions)

@@ -93,28 +93,55 @@ class FormulaRecognizer:
 
     def _detect_backend(self) -> bool:
         try:
+            from rapid_latex_ocr import LaTeXOCR  # noqa: F401
+            self._backend = "rapid"
+            return True
+        except ImportError:
+            pass
+        try:
             from transformers import AutoModelForImageTextToText, AutoProcessor  # noqa: F401
             import torch  # noqa: F401
             self._backend = "codeformula"
             return True
         except ImportError:
             pass
-        for pkg in ("unimernet_onnx", "pure_onnx_unimernet"):
-            try:
-                __import__(pkg)
-                self._backend = "unimernet"
-                return True
-            except ImportError:
-                pass
         return False
 
     def _load(self):
         if self._model is not None:
             return
-        if self._backend == "codeformula":
+        if self._backend == "rapid":
+            self._load_rapid()
+        elif self._backend == "codeformula":
             self._load_codeformula()
-        elif self._backend == "unimernet":
-            self._load_unimernet()
+
+    @staticmethod
+    def _patch_rapid_numpy2():
+        """Fix rapid_latex_ocr for numpy>=2: int(argmax(…)) fails on 1-d arrays."""
+        import numpy as np
+        from PIL import Image
+        import rapid_latex_ocr.main as m
+        def _loop_image_resizer(self, img):
+            pillow_img = Image.fromarray(img)
+            pad_img = self.pre_pro.pad(pillow_img)
+            input_image = self.pre_pro.minmax_size(pad_img).convert("RGB")
+            r, w, h = 1, input_image.size[0], input_image.size[1]
+            for _ in range(10):
+                h = int(h * r)
+                final_img, pad_img = self.pre_process(input_image, r, w, h)
+                res = self.image_resizer([final_img.astype(np.float32)])[0]
+                w = (int(np.argmax(res.flat)) + 1) * 32
+                if w == pad_img.size[0]:
+                    break
+                r = w / pad_img.size[0]
+            return final_img
+        m.LaTeXOCR.loop_image_resizer = _loop_image_resizer
+
+    def _load_rapid(self):
+        from rapid_latex_ocr import LaTeXOCR
+        self._patch_rapid_numpy2()
+        self._model = LaTeXOCR()
+        log.info("RapidLaTeXOCR formula recognizer loaded (ONNX)")
 
     def _load_codeformula(self):
         import torch
@@ -130,36 +157,31 @@ class FormulaRecognizer:
         self._device = device
         log.info("CodeFormulaV2 formula recognizer loaded on %s", device)
 
-    def _load_unimernet(self):
-        try:
-            from unimernet_onnx import OnnxUnimerNet
-        except ImportError:
-            from pure_onnx_unimernet import OnnxUnimerNet
-        import os
-        artifacts = os.path.join(os.path.expanduser("~"), ".cache", "pdf2epub", "formulas", "unimernet_tiny")
-        os.makedirs(artifacts, exist_ok=True)
-        self._model = OnnxUnimerNet(artifacts_dir=artifacts)
-        log.info("UniMERNet ONNX formula recognizer loaded")
-
     def recognize(self, image_data: bytes) -> str:
         """Return LaTeX string for a PNG/JPEG equation image, or '' on failure."""
         if not self.available:
             return ""
         try:
-            from PIL import Image
-        except ImportError:
-            return ""
-        try:
             self._load()
-            img = Image.open(io.BytesIO(image_data)).convert("RGB")
-            if self._backend == "codeformula":
-                raw = self._recognize_codeformula(img)
+            if self._backend == "rapid":
+                raw = self._recognize_rapid(image_data)
             else:
-                raw = self._recognize_unimernet(img)
+                from PIL import Image
+                img = Image.open(io.BytesIO(image_data)).convert("RGB")
+                raw = self._recognize_codeformula(img)
             return _clean_model_latex(raw)
         except Exception as e:
             log.debug("Formula recognition failed: %s", e)
             return ""
+
+    def _recognize_rapid(self, image_data: bytes) -> str:
+        latex, _ = self._model(image_data)
+        if not latex:
+            return ""
+        # Guard against hallucinated repeating tokens
+        if re.search(r"(.{3,}?)\1{4,}", latex):
+            return ""
+        return latex
 
     def _recognize_codeformula(self, img) -> str:
         import torch
@@ -174,12 +196,6 @@ class FormulaRecognizer:
             if stop in result:
                 result = result[:result.index(stop)]
         return result
-
-    def _recognize_unimernet(self, img) -> str:
-        result = self._model.predict(img)
-        if isinstance(result, dict):
-            return result.get("latex", "")
-        return str(result) if result else ""
 
     def recognize_images(self, images: list[ImageItem]) -> None:
         """Attach LaTeX and improved alt text to equation ImageItems."""

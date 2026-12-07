@@ -9,7 +9,8 @@ dependencies = ["pymupdf>=1.24"]
 
 [project.optional-dependencies]
 ocr = ["rapidocr-onnxruntime"]
-mathml = ["transformers", "torch", "latex2mathml", "Pillow"]
+mathml = ["rapid-latex-ocr", "latex2mathml"]
+mathml-gpu = ["transformers", "torch", "latex2mathml", "Pillow"]
 ml = ["docling", "latex2mathml"]
 dev = ["pytest", "reportlab", "lxml"]
 
