@@ -79,9 +79,10 @@ def latex_to_alt(latex: str) -> str:
 class FormulaRecognizer:
     """Recognize LaTeX from equation images."""
 
-    def __init__(self) -> None:
+    def __init__(self, backend: str = "auto") -> None:
         self._model = None
         self._processor = None
+        self._requested_backend = backend
         self._backend: str | None = None
         self._available: bool | None = None
 
@@ -92,14 +93,14 @@ class FormulaRecognizer:
         return self._available
 
     def _detect_backend(self) -> bool:
-        try:
-            from transformers import AutoModelForImageTextToText, AutoProcessor  # noqa: F401
-            import torch  # noqa: F401
-            if torch.cuda.is_available() or torch.backends.mps.is_available():
+        if self._requested_backend == "codeformula":
+            try:
+                from transformers import AutoModelForImageTextToText, AutoProcessor  # noqa: F401
+                import torch  # noqa: F401
                 self._backend = "codeformula"
                 return True
-        except ImportError:
-            pass
+            except ImportError:
+                log.warning("CodeFormulaV2 requested but transformers/torch not installed")
         try:
             from rapid_latex_ocr import LaTeXOCR  # noqa: F401
             self._backend = "rapid"

@@ -35,7 +35,8 @@ class ConversionOptions:
     split_level: Optional[int] = None        # heading level that starts a new chapter file
     keep_running_heads: bool = False
     footnotes: bool = True
-    mathml: bool = False                     # recognise formulas as LaTeX -> MathML (uses UniMERNet or Docling)
+    mathml: bool = False                     # recognise formulas as LaTeX -> MathML
+    mathml_backend: str = "auto"             # auto | codeformula (--mathml-gpu)
     ml_tables: bool = True                   # with ml: TableFormer structure (spans, headers, rule-less tables)
     ml: str = "off"                          # off | on : deep-learning layout analysis (needs docling)
     equations: bool = True                   # render display equations as images (alt text kept)
@@ -569,7 +570,7 @@ def convert(src: str, dst: Optional[str] = None, options: Optional[ConversionOpt
 
     if opts.mathml and opts.equations:
         from .formulas import FormulaRecognizer
-        frec = FormulaRecognizer()
+        frec = FormulaRecognizer(backend=opts.mathml_backend)
         if frec.available:
             for pd in pages:
                 frec.recognize_images(pd.images)

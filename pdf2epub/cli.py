@@ -27,7 +27,9 @@ def main(argv=None) -> int:
     ap.add_argument("--ml", action="store_true", help="use the deep-learning layout model (needs: pip install docling)")
     ap.add_argument("--no-ml-tables", action="store_true", help="with --ml: skip the table-structure model")
     ap.add_argument("--mathml", action="store_true",
-                    help="recognise equations as LaTeX and emit MathML (needs transformers+torch or unimernet-onnx; image fallback)")
+                    help="recognise equations as LaTeX and emit MathML (needs rapid-latex-ocr; image fallback)")
+    ap.add_argument("--mathml-gpu", action="store_true",
+                    help="use CodeFormulaV2 for higher-quality MathML (needs transformers+torch, uses MPS/CUDA)")
     ap.add_argument("--no-equations", action="store_true", help="leave equations as plain text instead of images")
     ap.add_argument("--ignore-outline", action="store_true", help="do not use the PDF bookmarks to find headings")
     ap.add_argument("--report", help="write a JSON conversion report to this path")
@@ -48,7 +50,7 @@ def main(argv=None) -> int:
     opts = ConversionOptions(title=a.title, author=a.author, language=a.language, pages=a.pages,
                              images=not a.no_images, cover=a.cover, ocr=a.ocr, ocr_lang=a.ocr_lang,
                              split_level=a.split_level, keep_running_heads=a.keep_running_heads,
-                             footnotes=not a.no_footnotes, equations=not a.no_equations, ml="on" if a.ml else "off", mathml=a.mathml, ml_tables=not a.no_ml_tables, use_outline=not a.ignore_outline)
+                             footnotes=not a.no_footnotes, equations=not a.no_equations, ml="on" if a.ml else "off", mathml=a.mathml or a.mathml_gpu, mathml_backend="codeformula" if a.mathml_gpu else "auto", ml_tables=not a.no_ml_tables, use_outline=not a.ignore_outline)
     rc, reports = 0, []
     ext = ".epub"
     if a.output and a.output.lower().endswith((".html", ".htm")):
