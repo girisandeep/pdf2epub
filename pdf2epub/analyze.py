@@ -737,6 +737,8 @@ def classify_headings(blocks: list[Block], toc: list, st: DocStats, c: Counters)
                         if k[0] <= body * 1.05:
                             if ts.endswith("."):
                                 continue
+                            if not k[1] and not re.match(r"\s*(?:\d{1,2}(?:\.\d+)*|[A-Z]\.\d+)[\s.]", ts) and not SECTION_WORDS.match(ts):
+                                continue
                         mark(b, lvl)
     else:
         cands = [b for b in blocks if _candidate(b)]
@@ -1564,6 +1566,8 @@ def detect_title(blocks: list[Block], st: DocStats) -> str | None:
             if sz > best_size + 0.3:
                 best, best_size = b, sz
     if best is None:
+        return None
+    if TOC_LINE_RE.match(best.text.strip()):
         return None
     bi = blocks.index(best)
     title_text = best.text

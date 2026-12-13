@@ -14,7 +14,7 @@
   "paras": 92,
   "precision": 0.9374,
   "recall": 0.8843,
-  "secs": 5.0,
+  "secs": 5.5,
   "tables": 0,
   "valid": true
  },
@@ -33,7 +33,7 @@
   "paras": 118,
   "precision": 0.9755,
   "recall": 0.9512,
-  "secs": 4.8,
+  "secs": 5.2,
   "tables": 4,
   "valid": true
  },
@@ -52,7 +52,7 @@
   "paras": 195,
   "precision": 0.9766,
   "recall": 0.9739,
-  "secs": 6.2,
+  "secs": 5.9,
   "tables": 6,
   "valid": true
  },
@@ -71,7 +71,7 @@
   "paras": 147,
   "precision": 0.9318,
   "recall": 0.9723,
-  "secs": 7.5,
+  "secs": 8.4,
   "tables": 5,
   "valid": true
  },
@@ -90,7 +90,7 @@
   "paras": 439,
   "precision": 0.9773,
   "recall": 0.9968,
-  "secs": 28.0,
+  "secs": 30.4,
   "tables": 54,
   "valid": true
  },
@@ -100,16 +100,16 @@
   "eq": 0,
   "footnotes": 0,
   "frag_pct": 0.1,
-  "headings": 51,
+  "headings": 50,
   "images": 2,
   "lists": 99,
   "mathjunk": 0,
   "mathml": 0,
   "pages": 36,
-  "paras": 791,
+  "paras": 790,
   "precision": 0.9997,
   "recall": 0.9909,
-  "secs": 11.8,
+  "secs": 12.6,
   "tables": 4,
   "valid": true
  },
@@ -128,7 +128,7 @@
   "paras": 37,
   "precision": 0.9973,
   "recall": 0.9931,
-  "secs": 1.0,
+  "secs": 1.1,
   "tables": 1,
   "valid": true
  },
@@ -137,8 +137,8 @@
   "dup": 0,
   "eq": 24,
   "footnotes": 9,
-  "frag_pct": 0.6,
-  "headings": 42,
+  "frag_pct": 0.0,
+  "headings": 41,
   "images": 29,
   "lists": 1,
   "mathjunk": 0,
@@ -147,7 +147,7 @@
   "paras": 165,
   "precision": 0.9681,
   "recall": 0.9634,
-  "secs": 30.8,
+  "secs": 32.6,
   "tables": 18,
   "valid": true
  },
@@ -166,7 +166,7 @@
   "paras": 414,
   "precision": 0.9781,
   "recall": 0.9693,
-  "secs": 10.4,
+  "secs": 11.4,
   "tables": 13,
   "valid": true
  },
@@ -185,7 +185,7 @@
   "paras": 148,
   "precision": 0.9762,
   "recall": 0.9846,
-  "secs": 6.0,
+  "secs": 6.2,
   "tables": 16,
   "valid": true
  },
@@ -204,7 +204,7 @@
   "paras": 575,
   "precision": 0.9594,
   "recall": 0.9794,
-  "secs": 13.6,
+  "secs": 14.1,
   "tables": 1,
   "valid": true
  },
@@ -223,7 +223,7 @@
   "paras": 2572,
   "precision": 0.9982,
   "recall": 0.9796,
-  "secs": 29.1,
+  "secs": 30.2,
   "tables": 8,
   "valid": true
  },
@@ -242,7 +242,7 @@
   "paras": 117,
   "precision": 0.9429,
   "recall": 0.9466,
-  "secs": 5.6,
+  "secs": 5.9,
   "tables": 0,
   "valid": true
  },
@@ -261,7 +261,7 @@
   "paras": 186,
   "precision": 0.992,
   "recall": 0.9989,
-  "secs": 4.2,
+  "secs": 4.6,
   "tables": 0,
   "valid": true
  },
@@ -280,7 +280,7 @@
   "paras": 442,
   "precision": 0.9941,
   "recall": 0.9991,
-  "secs": 7.8,
+  "secs": 8.0,
   "tables": 2,
   "valid": true
  }
