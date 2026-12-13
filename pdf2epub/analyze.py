@@ -908,6 +908,23 @@ def merge_continuations(blocks: list[Block], c: Counters) -> list[Block]:
             ) and _try_merge(prev, b, c):
             continue
         out.append(b)
+    merged = True
+    while merged:
+        merged = False
+        condensed: list[Block] = []
+        for b in out:
+            if condensed and b.kind == "para" and b.marker is None \
+                    and condensed[-1].kind == "para" and condensed[-1].marker is None \
+                    and not CAPTION_RE.match(b.text) and not CAPTION_RE.match(condensed[-1].text) \
+                    and _short_fragment(condensed[-1]) and _short_fragment(b):
+                condensed[-1].lines += b.lines
+                condensed[-1].full_last = b.full_last
+                condensed[-1].region, condensed[-1].page = b.region, b.page
+                c.merged_paragraphs += 1
+                merged = True
+            else:
+                condensed.append(b)
+        out = condensed
     return out
 
 

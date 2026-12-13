@@ -582,12 +582,17 @@ def _math_profile(l: Line) -> tuple[float, int, bool, bool]:
         mf = bool(_MATH_FONT.search(s.font))
         n = len(t.replace(" ", ""))
         total += n
-        if mf:
+        _ts = t.strip()
+        _cite = s.sup and not s.sub and (not _ts or (
+            any(c in _ts for c in "[]()†‡*§‖¶") and re.fullmatch(
+                r"[\[\]()†‡*§‖¶,;\s\d]+(?:note\s*\d*)?", _ts)))
+        script_math = (s.sup or s.sub) and not _cite
+        if mf or script_math:
             math += n
         else:
             math += sum(1 for c in t if _is_math_char(c))
             plain.append(t)
-        if s.sup or s.sub:
+        if script_math:
             scripts = True
         relation |= any(c in _RELATION for c in t)
     words = sum(1 for w in re.findall(r"[A-Za-z]{3,}", " ".join(plain)))
@@ -604,6 +609,8 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
         if len(l.text.strip()) > 160 or l.width > 0.88 * text_w:
             return False                       # full-measure lines are prose with inline math
         ok_words = words <= 2 or (words <= 4 and share >= 0.35)
+        if ok_words and scripts and l.width < max(0.5 * text_w, 150):
+            return True
         return ok_words and ((share >= 0.4) or (rel and (scripts or share >= 0.15)))
 
     seeds = [l for l in lines if mathy(l)]
@@ -636,7 +643,8 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
                 number = bool(_EQ_NUMBER.match(l.text.strip())) and l.x0 >= b[2] - 5 \
                     and min(l.y1, b[3]) - max(l.y0, b[1]) > 0.4 * l.height
                 share = _math_profile(l)[0]
-                if (near and inside_x and (short or share >= 0.3)) or number:
+                cont = l.text.lstrip()[:1] in "+=−-" and l.width < 0.5 * text_w
+                if (near and inside_x and (short or share >= 0.3)) or number or (near and cont):
                     members.append(l)
                     b[:] = [min(b[0], l.x0), min(b[1], l.y0), max(b[2], l.x1), max(b[3], l.y1)]
         if any(id(m) in taken for m in members):
