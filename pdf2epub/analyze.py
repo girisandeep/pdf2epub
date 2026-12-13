@@ -879,7 +879,8 @@ def merge_continuations(blocks: list[Block], c: Counters) -> list[Block]:
                 if not fig_barrier and _try_merge(p, b, c):
                     continue
                 pt = p.text.rstrip()
-                if not fig_barrier and len(pt) < 50 and not pt.endswith(TERMINAL) and not CAPTION_RE.match(b.text):
+                if not fig_barrier and not CAPTION_RE.match(b.text) and not pt.endswith(TERMINAL) \
+                        and (len(pt) < 50 or _short_fragment(b)):
                     p.lines += b.lines
                     p.full_last = b.full_last
                     p.region, p.page = b.region, b.page
