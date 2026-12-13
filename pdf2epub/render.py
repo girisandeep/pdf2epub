@@ -366,6 +366,8 @@ def inline_html(lines: list[Line], ctx: RenderCtx, *, strip_bold=False, footnote
     s = re.sub(r"[ \t]+", " ", s).strip()
     for tag in ("em", "strong", "code", "sub", "sup"):
         s = re.sub(rf"</{tag}>(\s*)<{tag}>", r"\1", s)
+    s = re.sub(r"<(em|strong|code|sub|sup)>\s*</\1>", "", s)
+    s = re.sub(r"  +", " ", s).strip()
     if ctx.xref_targets:
         s = _insert_xrefs(s, ctx)
     return s
@@ -477,7 +479,7 @@ def render_blocks(blocks: list[Block], ctx: RenderCtx, *, heading_id,
         elif k == "para":
             _collapsed_eq_frag = False
             sink: list[FootnoteDef] = []
-            body = inline_html(b.lines, ctx, footnote_sink=sink).replace("�", "").strip()
+            body = inline_html(b.lines, ctx, footnote_sink=sink)
             if body:
                 plain = b.text.replace("�", "").strip() if b.text else ""
                 if prev_eq and len(plain) < 20 and not re.match(r"[a-z]{3,}", plain.lower()):
@@ -528,11 +530,12 @@ def render_blocks(blocks: list[Block], ctx: RenderCtx, *, heading_id,
                     tag = f'<span class="eqno">{escape(no)}</span>' if no else ""
                     html.append(f'<div class="equation mathml"{aid}>{mathml}{tag}</div>')
                 else:
-                    html.append(f'<div class="equation"{aid}><img class="equation" src="{href}" alt={quoteattr(im.alt[:300])} '
+                    alt = im.alt.replace("�", "")[:300]
+                    html.append(f'<div class="equation"{aid}><img class="equation" src="{href}" alt={quoteattr(alt)} '
                                 f'role="img" style="width:{w:.2f}em"/></div>')
             elif href:
                 cap = inline_html(b.caption, ctx) if b.caption else ""
-                alt = quoteattr(_plain(b.caption, ctx)[:200] if b.caption else (im.alt[:200] if im.alt else "Figure"))
+                alt = quoteattr((_plain(b.caption, ctx)[:200] if b.caption else (im.alt[:200] if im.alt else "Figure")).replace("�", ""))
                 fig = f'<img src="{href}" alt={alt} role="img"/>'
                 if cap:
                     fig += f"<figcaption>{cap}</figcaption>"
@@ -656,7 +659,7 @@ def _render_structured_table(b: Block, ctx: RenderCtx) -> str:
             if c["c1"] - c["c0"] > 1: attrs += f' colspan="{c["c1"] - c["c0"]}"'
             if head: attrs += ' scope="col"' if (r < head_rows or c.get("head")) else ' scope="row"'
             elif numeric(c["text"]): attrs += ' class="num"'
-            cells.append(f"<{tag}{attrs}>{escape(c['text'])}</{tag}>")
+            cells.append(f"<{tag}{attrs}>{escape(re.sub(r'  +', ' ', c['text'].replace(chr(0xfffd), '')).strip())}</{tag}>")
             col += max(c["c1"] - c["c0"], 1)
         out.append("<tr>" + "".join(cells) + "</tr>")
         if r == head_rows - 1 and head_rows:
@@ -687,7 +690,7 @@ def _render_table(b: Block, ctx: RenderCtx) -> str:
                 attrs = ' scope="col"'
             elif numeric(c):
                 attrs = ' class="num"'
-            cell_html = escape(c)
+            cell_html = escape(re.sub(r"  +", " ", c.replace("�", "")).strip())
             if ctx.xref_targets and not numeric(c):
                 cell_html = _insert_xrefs(cell_html, ctx)
             cells.append(f"<{tag}{attrs}>{cell_html}</{tag}>")
@@ -724,7 +727,7 @@ def _render_toc(b: Block, ctx: RenderCtx) -> str:
 def _render_index(b: Block) -> str:
     items = []
     for term, pages in b.entries:
-        t = escape(term.rstrip(" ,;"))
+        t = escape(re.sub(r"  +", " ", term.rstrip(" ,;")))
         if pages:
             p = re.sub(r"\s+", " ", pages.strip())
             items.append(f"<li>{t}, {escape(p)}</li>")
