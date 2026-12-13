@@ -91,7 +91,7 @@ def parse_pages(spec: Optional[str], n: int) -> list[int]:
     return sorted({p for p in out if 0 <= p < n})
 
 
-_BAD_TITLE = re.compile(r"^(untitled|microsoft word|\.?pdf|slide \d+|document\d*|\s*)$|\.(docx?|pdf|indd|tex|dvi|pptx?)$", re.I)
+_BAD_TITLE = re.compile(r"^(untitled|microsoft word|\.?pdf|slide \d+|document\d*|\s*)$|\.(docx?|pdf|indd|tex|dvi|pptx?)$|^[\w]+(_[\w]+){2,}$", re.I)
 
 
 _INSTITUTION_RE = re.compile(

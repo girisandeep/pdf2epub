@@ -1560,14 +1560,24 @@ def detect_title(blocks: list[Block], st: DocStats) -> str | None:
         if b.page != first_page:
             break
         if b.kind in ("para", "heading") and b.lines and len(b.lines) <= 3 and len(b.text) <= 200:
-            sz = max(l.size for l in b.lines)
+            sz = max(max(s.size for s in l.spans) if l.spans else l.size for l in b.lines)
             if sz > best_size + 0.3:
                 best, best_size = b, sz
     if best is None:
         return None
+    bi = blocks.index(best)
+    title_text = best.text
+    if title_text.rstrip().endswith("-") and bi + 1 < len(blocks):
+        nxt = blocks[bi + 1]
+        if nxt.page == first_page and nxt.lines:
+            nsz = max(max(s.size for s in l.spans) if l.spans else l.size for l in nxt.lines)
+            if abs(nsz - best_size) < 2.0:
+                title_text = re.sub(r"-\s*$", "", title_text) + nxt.text
+                nxt.kind = "heading"
+                nxt.level = 1
     if best.kind == "para":
         best.kind, best.level, best.marker = "heading", 1, None
-    return re.sub(r"\s+", " ", best.text).strip()
+    return re.sub(r"\s+", " ", title_text).strip()
 
 
 def demote_pseudo_code(blocks: list[Block]) -> list[Block]:
