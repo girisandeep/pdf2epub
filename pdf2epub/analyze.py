@@ -711,6 +711,10 @@ def classify_headings(blocks: list[Block], toc: list, st: DocStats, c: Counters)
                     big = k[0] >= body * 1.15
                     if (big and n >= 1) or n >= 3:
                         ts = b.text.strip()
+                        if len(ts) > 110 or len(ts.split()) > 14:
+                            continue
+                        if ts.endswith("."):
+                            continue
                         if ts.count(",") >= 3:
                             continue
                         if ts.endswith(("-", "­")):
