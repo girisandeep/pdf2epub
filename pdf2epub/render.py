@@ -387,6 +387,7 @@ def _plain(lines: list[Line], ctx: RenderCtx) -> str:
 
 
 def render_code(b: Block) -> str:
+    min_x0 = min(ln.x0 for ln in b.lines) if b.lines else 0
     rows: list[tuple[int, str]] = []        # (blank lines before, raw text)
     prev = None
     for ln in b.lines:
@@ -395,6 +396,10 @@ def render_code(b: Block) -> str:
             dy = base_y(ln) - base_y(prev)
             blanks = min(3, max(0, round(dy / (ln.size * 1.2)) - 1))
         raw = ln.text.expandtabs(4).rstrip()
+        first = next((s for s in ln.spans if s.text.strip()), None)
+        cw = (first.bbox[2] - first.bbox[0]) / len(first.text) if first and len(first.text) >= 2 else ln.size * 0.52
+        indent = max(0, round((ln.x0 - min_x0) / cw)) if cw > 0 else 0
+        raw = " " * indent + raw
         rows.append((blanks, raw))
         prev = ln
     common = min((len(r) - len(r.lstrip()) for _, r in rows if r.strip()), default=0)
