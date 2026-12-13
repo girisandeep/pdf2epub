@@ -1577,8 +1577,9 @@ def detect_title(blocks: list[Block], st: DocStats) -> str | None:
             nsz = max(max(s.size for s in l.spans) if l.spans else l.size for l in nxt.lines)
             if abs(nsz - best_size) < 2.0:
                 title_text = re.sub(r"-\s*$", "", title_text) + nxt.text
-                nxt.kind = "heading"
-                nxt.level = 1
+                best.lines += nxt.lines
+                best.synthetic_text = re.sub(r"\s+", " ", title_text).strip()
+                blocks.remove(nxt)
     if best.kind == "para":
         best.kind, best.level, best.marker = "heading", 1, None
     return re.sub(r"\s+", " ", title_text).strip()
