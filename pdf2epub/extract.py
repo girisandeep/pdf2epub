@@ -364,15 +364,13 @@ def _ruled_tables(page: pymupdf.Page, words, area: float) -> list[TableItem]:
 def _extract_tables(page: pymupdf.Page, area: float, tp=None, ndrawings: int = -1) -> list[TableItem]:
     out: list[TableItem] = []
     words = page.get_text("words", textpage=tp)
-    if ndrawings > 10000:
-        return _ruled_tables(page, words, area)
     try:
         found = page.find_tables()
     except Exception as e:  # pragma: no cover
         log.debug("find_tables failed on page %d: %s", page.number, e)
         return out
     if not found.tables:
-        return _ruled_tables(page, words, area)
+        return _ruled_tables(page, words, area) if ndrawings <= 10000 else out
     for t in found.tables:
         try:
             rows, multiline = [], False
