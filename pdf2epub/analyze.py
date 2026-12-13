@@ -806,9 +806,19 @@ def _max_span_size(line: Line) -> float:
     return max((s.size for s in line.spans if s.text.strip()), default=line.size)
 
 
+def _merge_size(line: Line) -> float:
+    """Font size for merge decisions: dominant by char count, max-span fallback."""
+    s = line.size
+    return s if s >= 1.0 else _max_span_size(line)
+
+
 def _try_merge(p: Block, b: Block, c: Counters) -> bool:
     pl, nl = p.lines[-1], b.lines[0]
-    if abs(_max_span_size(pl) - _max_span_size(nl)) > 0.8:
+    pl_sz, nl_sz = _merge_size(pl), _merge_size(nl)
+    sz_diff = abs(pl_sz - nl_sz)
+    # Sub-1pt declared sizes are font anomalies (e.g. math fonts in older PDFs).
+    # Use 30%-of-max relative threshold to tolerate inline math size variation.
+    if sz_diff > max(0.8, max(pl_sz, nl_sz) * 0.3) and min(pl_sz, nl_sz) >= 1.0:
         return False
     pl_bold = pl.spans[-1].bold if pl.spans else pl.bold
     nl_bold = nl.spans[0].bold if nl.spans else nl.bold
@@ -824,7 +834,8 @@ def _try_merge(p: Block, b: Block, c: Counters) -> bool:
     if pl_bold != nl_bold and not (lower and (not term or cont_term)):
         return False
     if (hy and lower) or (not term and lower) or (cont_term and lower) \
-            or (not term and p.full_last and not b.indented_first):
+            or (not term and p.full_last and not b.indented_first) \
+            or _short_fragment(p):
         p.lines += b.lines
         p.full_last = b.full_last
         p.region, p.page = b.region, b.page
@@ -852,7 +863,7 @@ def _is_equation_debris(b: Block) -> bool:
     if len(words) >= 2:
         return False
     alpha = sum(1 for c in t if c.isalpha())
-    return alpha < len(t) * 0.5
+    return alpha <= len(t) * 0.5
 
 
 def _merge_equation_debris(blocks: list[Block], c: Counters) -> list[Block]:
