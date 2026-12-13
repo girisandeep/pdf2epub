@@ -421,6 +421,11 @@ def _is_caps(b: Block) -> bool:
     return len(t) >= 3 and t.isupper()
 
 
+def _has_real_word(text: str) -> bool:
+    """True when the text contains at least one word of 2+ letters (not just single-letter math vars)."""
+    return bool(re.search(r"[A-Za-z]{2,}", text))
+
+
 def _candidate(b: Block) -> bool:
     if b.kind != "para" or not b.lines or len(b.lines) > 4:
         return False
@@ -433,6 +438,8 @@ def _candidate(b: Block) -> bool:
     if _ALGO_KEYWORD.match(ts) or re.match(r"^end\s+(if|for|while|loop|function|procedure)$", ts, re.I):
         return False
     if list_marker_bullet(ts):
+        return False
+    if not _has_real_word(ts):
         return False
     return True
 
@@ -831,6 +838,71 @@ def _short_fragment(b: Block) -> bool:
     return len(t) < 40 and not t.endswith(TERMINAL)
 
 
+_MATH_DEBRIS_RE = re.compile(
+    r"^[\s\d\w()+\-*/=<>≤≥≠≈∑∏∫→←⇒∀∃∈;:,.|!?'^{}\[\]]+$"
+)
+
+
+def _is_equation_debris(b: Block) -> bool:
+    """Short paragraph with mostly math symbols, single letters, and numbers."""
+    t = b.text.strip()
+    if len(t) > 35 or not t:
+        return False
+    words = re.findall(r"[A-Za-z]{3,}", t)
+    if len(words) >= 2:
+        return False
+    alpha = sum(1 for c in t if c.isalpha())
+    return alpha < len(t) * 0.5
+
+
+def _merge_equation_debris(blocks: list[Block], c: Counters) -> list[Block]:
+    """Merge isolated equation-debris fragments into the nearest adjacent paragraph."""
+    out = list(blocks)
+    changed = True
+    while changed:
+        changed = False
+        new: list[Block] = []
+        i = 0
+        while i < len(out):
+            b = out[i]
+            if b.kind == "para" and b.marker is None and _is_equation_debris(b):
+                prev_para = None
+                for j in range(len(new) - 1, -1, -1):
+                    if new[j].kind == "para" and new[j].marker is None:
+                        prev_para = new[j]
+                        break
+                    if new[j].kind in ("heading", "table"):
+                        break
+                next_para = None
+                for j in range(i + 1, len(out)):
+                    if out[j].kind == "para" and out[j].marker is None:
+                        next_para = out[j]
+                        break
+                    if out[j].kind in ("heading", "table"):
+                        break
+                target = None
+                if prev_para is not None and not prev_para.text.rstrip().endswith((".", "?", "!")):
+                    target = prev_para
+                elif prev_para is not None and len(b.text.strip()) < 15:
+                    target = prev_para
+                size_ok = abs(_max_span_size(target.lines[-1]) - _max_span_size(b.lines[0])) <= 1.5 \
+                    if target is not None and target.lines and b.lines else False
+                if len(b.text.strip()) <= 5:
+                    size_ok = True
+                if target is not None and not CAPTION_RE.match(target.text) and size_ok:
+                    target.lines += b.lines
+                    target.full_last = b.full_last
+                    target.region, target.page = b.region, b.page
+                    c.merged_paragraphs += 1
+                    changed = True
+                    i += 1
+                    continue
+            new.append(b)
+            i += 1
+        out = new
+    return out
+
+
 def _para_duplicates_table(b: Block, table: "TableItem") -> bool:
     """True when a paragraph is entirely composed of text already in a nearby table."""
     text = b.text.strip()
@@ -926,6 +998,7 @@ def merge_continuations(blocks: list[Block], c: Counters) -> list[Block]:
             else:
                 condensed.append(b)
         out = condensed
+    out = _merge_equation_debris(out, c)
     return out
 
 
