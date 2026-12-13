@@ -584,8 +584,8 @@ def _math_profile(l: Line) -> tuple[float, int, bool, bool]:
         total += n
         _ts = t.strip()
         _cite = s.sup and not s.sub and (not _ts or (
-            any(c in _ts for c in "[]()†‡*§‖¶") and re.fullmatch(
-                r"[\[\]()†‡*§‖¶,;\s\d]+(?:note\s*\d*)?", _ts)))
+            any(c in _ts for c in "[]()†‡*∗§‖¶") and re.fullmatch(
+                r"[\[\]()†‡*∗§‖¶,;\s\d]+(?:note\s*\d*)?", _ts)))
         script_math = (s.sup or s.sub) and not _cite
         if mf or script_math:
             math += n

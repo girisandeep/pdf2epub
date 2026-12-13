@@ -727,6 +727,11 @@ def classify_headings(blocks: list[Block], toc: list, st: DocStats, c: Counters)
                             continue
                         if CAPTION_RE.match(ts):
                             continue
+                        last_w = ts.rstrip().rsplit(None, 1)[-1].lower() if ts.strip() else ""
+                        if last_w in ("a", "an", "the", "of", "to", "in", "for",
+                                      "and", "or", "but", "with", "by", "on", "at",
+                                      "is", "are", "was", "were", "that", "this"):
+                            continue
                         if k[0] <= body * 1.05:
                             if ts.endswith("."):
                                 continue
