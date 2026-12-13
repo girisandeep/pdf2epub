@@ -732,6 +732,8 @@ def classify_headings(blocks: list[Block], toc: list, st: DocStats, c: Counters)
                                       "and", "or", "but", "with", "by", "on", "at",
                                       "is", "are", "was", "were", "that", "this"):
                             continue
+                        if len(re.findall(r"\([^)]*\)", ts)) >= 3:
+                            continue
                         if k[0] <= body * 1.05:
                             if ts.endswith("."):
                                 continue
