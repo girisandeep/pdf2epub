@@ -735,6 +735,11 @@ def classify_headings(blocks: list[Block], toc: list, st: DocStats, c: Counters)
                 continue
             if (bi > first_hit or SECTION_WORDS.match(b.text.strip())) and b.kind == "para" and _candidate(b):
                 k = _bkey(b)
+                if k not in key_levels and SECTION_WORDS.match(b.text.strip()) \
+                        and k[1] and len(b.text.split()) <= 3 and len(b.lines) == 1:
+                    lvl = min(key_levels[kk].most_common(1)[0][0] for kk in key_levels) if key_levels else 2
+                    mark(b, lvl)
+                    continue
                 if k in key_levels:
                     n = sum(key_levels[k].values())
                     lvl = key_levels[k].most_common(1)[0][0]
