@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import re
+from collections import Counter
 from dataclasses import dataclass, field, replace
 from typing import Optional
 
@@ -178,6 +179,13 @@ def _merge_rows(lines: list[Line], gap_factor: float = 1.2, min_gap: float = -2.
                 page_width: float = 0.0, col_cut: float = 0.0) -> list[Line]:
     """Join fragments that sit on one visual row (bullets, split spans, TOC page numbers)."""
     lines = sorted(lines, key=lambda l: (round(l.y0), l.x0))
+    edge_bins: Counter = Counter()
+    start_bins: Counter = Counter()
+    if page_width and not col_cut:
+        for ln in lines:
+            if ln.width > 2 * ln.size:
+                edge_bins[round(ln.x1 / 3)] += 1
+                start_bins[round(ln.x0 / 3)] += 1
     out: list[Line] = []
     for ln in lines:
         merged = False
@@ -203,6 +211,14 @@ def _merge_rows(lines: list[Line], gap_factor: float = 1.2, min_gap: float = -2.
                 if (ratio > 1.2 and gap > smin
                         and left.width > 0.3 * page_width
                         and right.width > 2 * size):
+                    continue
+                col_edge = (edge_bins.get(round(left.x1 / 3), 0) >= 4
+                            or start_bins.get(round(right.x0 / 3), 0) >= 4)
+                if (not numeric_tail and col_edge
+                        and left.width > 0.15 * page_width
+                        and left.x1 < 0.75 * page_width
+                        and right.width > 2 * size
+                        and gap > 0.3 * size):
                     continue
             if gap < gap_factor * size or (is_marker and gap < 4 * size) or numeric_tail:
                 if numeric_tail and gap >= gap_factor * size:
