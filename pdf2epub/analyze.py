@@ -353,6 +353,36 @@ def _is_break(prev: Line, ln: Line, cur: Block, left: float, right: float, st: D
     return False
 
 
+def _deinterleave(blocks: list[Block]) -> list[Block]:
+    """Split blocks whose lines alternate between two x-columns."""
+    out: list[Block] = []
+    for b in blocks:
+        if b.kind != "para" or len(b.lines) < 4:
+            out.append(b)
+            continue
+        xs = [round(l.x0 / 3) for l in b.lines]
+        bins: Counter = Counter(xs)
+        top2 = bins.most_common(2)
+        if len(top2) < 2 or top2[1][1] < 2:
+            out.append(b)
+            continue
+        b1, b2 = top2[0][0], top2[1][0]
+        if abs(b1 - b2) < 3:
+            out.append(b)
+            continue
+        left_bin, right_bin = (b1, b2) if b1 < b2 else (b2, b1)
+        left_lines = [l for l in b.lines if round(l.x0 / 3) == left_bin]
+        right_lines = [l for l in b.lines if round(l.x0 / 3) == right_bin]
+        rest = [l for l in b.lines if round(l.x0 / 3) not in (left_bin, right_bin)]
+        if len(left_lines) < 2 or len(right_lines) < 2 or rest:
+            out.append(b)
+            continue
+        for grp in (left_lines, right_lines):
+            nb = Block(b.kind, b.page, list(grp), region=b.region, y0=grp[0].y0)
+            out.append(nb)
+    return out
+
+
 def segment_page(items: list, page: int, st: DocStats) -> list[Block]:
     blocks: list[Block] = []
     rst = _region_stats(items)
@@ -403,7 +433,7 @@ def segment_page(items: list, page: int, st: DocStats) -> list[Block]:
         prev = ln
         cur.full_last = ln.x1 >= right - 1.3 * ln.size
     flush()
-    return blocks
+    return _deinterleave(blocks)
 
 
 # ---------------------------------------------------------------------- headings
@@ -838,6 +868,8 @@ def _try_merge(p: Block, b: Block, c: Counters) -> bool:
     pend = p.text.rstrip()
     hy = pend.endswith(("-", "­"))
     term = pend.endswith(TERMINAL)
+    if term and "://" in pend.rsplit(None, 1)[-1]:
+        term = False
     lower = _starts_lower(b.text)
     if CAPTION_RE.match(b.text):
         return False
@@ -998,6 +1030,20 @@ def merge_continuations(blocks: list[Block], c: Counters) -> list[Block]:
                 prev.region, prev.page = b.region, b.page
                 c.merged_paragraphs += 1
                 continue
+        elif prev.kind == "para" and "://" in prev.text.rstrip().rsplit(None, 1)[-1] \
+                and len(b.lines) == 1 and " " not in b.text.strip().rstrip("."):
+            prev.lines += b.lines
+            prev.full_last = b.full_last
+            prev.region, prev.page = b.region, b.page
+            c.merged_paragraphs += 1
+            continue
+        elif prev.kind == "para" and _starts_lower(b.text) \
+                and len(b.text.strip()) < 40 and len(b.lines) == 1:
+            prev.lines += b.lines
+            prev.full_last = b.full_last
+            prev.region, prev.page = b.region, b.page
+            c.merged_paragraphs += 1
+            continue
         elif prev.kind == "para" and (
                 _short_fragment(prev) or _short_fragment(b)
                 or prev.text.rstrip().endswith(("-", "­"))
