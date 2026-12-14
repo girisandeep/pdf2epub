@@ -1,10 +1,28 @@
 [project]
-name = "pdf2epub"
+name = "pdf2epub3"
 version = "1.0.0"
-description = "Layout-aware PDF to EPUB 3 converter"
+description = "Layout-aware, structure-preserving PDF to EPUB 3 converter"
+readme = "README.md"
 requires-python = ">=3.10"
 license = "AGPL-3.0-or-later"
 license-files = ["LICENSE"]
+authors = [{name = "Sandeep Giri", email = "sandeepgiri@gmail.com"}]
+keywords = ["pdf", "epub", "epub3", "converter", "ebook", "layout", "extraction"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Text Processing :: Markup",
+    "Topic :: Utilities",
+]
 dependencies = ["pymupdf>=1.24"]
 
 [project.optional-dependencies]
@@ -13,6 +31,11 @@ mathml = ["rapid-latex-ocr", "latex2mathml"]
 mathml-gpu = ["transformers", "torch", "latex2mathml", "Pillow"]
 ml = ["docling", "latex2mathml"]
 dev = ["pytest", "reportlab", "lxml"]
+
+[project.urls]
+Homepage = "https://github.com/girisandeep/pdf2epub"
+Repository = "https://github.com/girisandeep/pdf2epub"
+Issues = "https://github.com/girisandeep/pdf2epub/issues"
 
 [project.scripts]
 pdf2epub = "pdf2epub.cli:main"
