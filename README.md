@@ -114,52 +114,62 @@ fails on regressions against `tests/corpus_baseline.json` (`--update-baseline` t
 
 ## Benchmark: pdf2epub vs Calibre 9.19
 
-Measured on 10 open documents (arXiv papers, a 244-page programming book, a government tax guide,
+Measured on 15 open documents (arXiv papers, a 244-page programming book, a government tax guide,
 Wikipedia articles in English and German). Calibre is the most widely-used open-source converter;
 Pandoc cannot read PDF files. All metrics use the same evaluator (`tests/benchmark.py`).
 
 | Metric | pdf2epub | Calibre 9.19 |
 |---|---|---|
-| **Avg Recall** (text recovery) | **0.977** | 0.974 |
-| **Avg Precision** (no junk text) | **0.985** | 0.958 |
-| **Valid EPUBs** | **10/10** | 0/10 |
-| **Headings detected** | **556** | 39 |
-| **Tables detected** | **94** | 0 |
-| **Images extracted** | **303** | 166 |
-| **Avg Fragment %** (stray short lines) | **0.8%** | 17.3% |
-| **TOC Navigation** | **10/10** | 0/10 |
-| **Page-list Navigation** | **10/10** | 0/10 |
-| **Avg Metadata Fields** (of 7) | **5.7** | 2.0 |
+| **Avg Recall** (text recovery) | **0.969** | 0.970 |
+| **Avg Precision** (no junk text) | **0.983** | 0.950 |
+| **Valid EPUBs** | **15/15** | 0/15 |
+| **Headings detected** | **738** | 56 |
+| **Tables detected** | **132** | 0 |
+| **Images extracted** | **879** | 636 |
+| **Avg Fragment %** (stray short lines) | **0.5%** | 18.6% |
+| **TOC Navigation** | **15/15** | 0/15 |
+| **Page-list Navigation** | **15/15** | 0/15 |
+| **Avg Metadata Fields** (of 7) | **6.5** | 2.0 |
 
-pdf2epub now leads on all metrics except conversion speed. Equation and figure text is preserved
-as searchable hidden spans, keeping recall high without sacrificing precision. Calibre's output
-treats every PDF line as a separate `<p>` tag with no paragraph merging, produces no headings from
-most PDFs, cannot detect tables, and fails EPUB structural validation on all 10 documents.
+Equation text is preserved as searchable hidden spans alongside equation images, so equations
+are findable via text search even without MathML. Calibre's output treats every PDF line as a
+separate `<p>` tag with no paragraph merging, produces no headings from most PDFs, cannot detect
+tables, and fails EPUB structural validation on all 15 documents.
 
 Per-document results:
 
 | Document | Pages | Tool | Recall | Precision | Valid | Headings | Tables | Images | Frag% |
 |---|---|---|---|---|---|---|---|---|---|
-| adam | 15 | pdf2epub | **0.908** | **0.940** | **Yes** | **21** | 0 | **64** | **1.0** |
-| | | Calibre | 0.890 | 0.809 | No | 0 | 0 | 0 | 28.9 |
-| attention | 15 | pdf2epub | 0.949 | **0.982** | **Yes** | **26** | **4** | **17** | **0.0** |
+| adam | 15 | pdf2epub | 0.874 | **0.942** | **Yes** | **22** | 0 | **70** | **0.0** |
+| | | Calibre | **0.890** | 0.809 | No | 0 | 0 | 0 | 28.9 |
+| attention | 15 | pdf2epub | 0.941 | **0.983** | **Yes** | **26** | **4** | **18** | **0.0** |
 | | | Calibre | **0.982** | 0.964 | No | 2 | 0 | 3 | 13.6 |
-| bert | 16 | pdf2epub | **0.990** | **0.986** | **Yes** | **33** | **6** | 10 | **1.5** |
-| | | Calibre | 0.975 | 0.951 | No | 0 | 0 | **38** | 16.1 |
-| gpt3 | 75 | pdf2epub | **0.996** | **0.997** | **Yes** | **55** | **54** | **77** | **0.7** |
+| bert | 16 | pdf2epub | 0.964 | **0.988** | **Yes** | **33** | **6** | 24 | **1.5** |
+| | | Calibre | **0.975** | 0.951 | No | 0 | 0 | **38** | 16.1 |
+| ddpm | 25 | pdf2epub | **0.968** | **0.958** | **Yes** | **24** | **5** | **58** | **0.7** |
+| | | Calibre | 0.934 | 0.881 | No | 1 | 0 | 22 | 13.0 |
+| gpt3 | 75 | pdf2epub | **0.996** | **0.997** | **Yes** | **55** | **54** | **90** | **0.4** |
 | | | Calibre | 0.994 | 0.995 | No | 2 | 0 | 83 | 13.2 |
-| irs_pub | 36 | pdf2epub | **0.991** | **1.000** | **Yes** | **51** | **4** | 2 | **0.5** |
+| irs_pub | 36 | pdf2epub | **0.991** | **1.000** | **Yes** | **50** | **4** | 2 | **0.1** |
 | | | Calibre | 0.985 | 0.985 | No | 3 | 0 | 3 | 14.0 |
-| resnet | 12 | pdf2epub | **0.993** | **0.994** | **Yes** | **22** | **16** | **9** | **0.0** |
-| | | Calibre | 0.993 | 0.987 | No | 2 | 0 | 0 | 15.3 |
-| thinkpython | 244 | pdf2epub | 0.981 | **0.999** | **Yes** | **249** | **8** | **28** | **1.4** |
+| kalman | 5 | pdf2epub | 0.995 | **0.998** | **Yes** | **13** | **1** | **6** | **2.6** |
+| | | Calibre | **0.999** | 0.998 | No | 0 | 0 | 2 | 28.9 |
+| lora | 26 | pdf2epub | 0.961 | **0.976** | **Yes** | **40** | **18** | **29** | **0.0** |
+| | | Calibre | **0.964** | 0.929 | No | 2 | 0 | 27 | 17.3 |
+| mamba | 36 | pdf2epub | 0.962 | **0.984** | **Yes** | **61** | **13** | **25** | **0.2** |
+| | | Calibre | **0.968** | 0.967 | No | 1 | 0 | 0 | 9.5 |
+| resnet | 12 | pdf2epub | 0.983 | **0.995** | **Yes** | **22** | **16** | **14** | **0.0** |
+| | | Calibre | **0.993** | 0.987 | No | 2 | 0 | 0 | 15.3 |
+| shannon | 55 | pdf2epub | **0.978** | **0.968** | **Yes** | **44** | **1** | 417 | **0.3** |
+| | | Calibre | 0.949 | 0.894 | No | 13 | 0 | **419** | 37.4 |
+| thinkpython | 244 | pdf2epub | 0.979 | **0.999** | **Yes** | **249** | **8** | **32** | **0.6** |
 | | | Calibre | **0.986** | 0.998 | No | 28 | 0 | 0 | 32.5 |
-| vae | 14 | pdf2epub | **0.965** | **0.953** | **Yes** | **23** | 0 | **68** | **2.4** |
+| vae | 14 | pdf2epub | **0.944** | **0.959** | **Yes** | **23** | 0 | **64** | **0.9** |
 | | | Calibre | 0.938 | 0.901 | No | 2 | 0 | 6 | 24.9 |
-| wiki_de | 19 | pdf2epub | **0.998** | **0.998** | **Yes** | **33** | 0 | 13 | **0.0** |
+| wiki_de | 19 | pdf2epub | **0.999** | **0.998** | **Yes** | **33** | 0 | 13 | **0.0** |
 | | | Calibre | 0.996 | 0.993 | No | 0 | 0 | 13 | 9.6 |
-| wiki_en | 42 | pdf2epub | 0.999 | **0.998** | **Yes** | **43** | **2** | 17 | **0.4** |
-| | | Calibre | **0.999** | 0.998 | No | 0 | 0 | **20** | 4.9 |
+| wiki_en | 42 | pdf2epub | **0.999** | **0.998** | **Yes** | **43** | **2** | 17 | **0.0** |
+| | | Calibre | 0.999 | 0.998 | No | 0 | 0 | **20** | 4.9 |
 
 Reproduce with `python tests/benchmark.py` (requires Calibre installed).
 

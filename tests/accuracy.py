@@ -7,9 +7,11 @@ from lxml import etree
 
 NS = {"x": "http://www.w3.org/1999/xhtml"}
 
+_LIGATURES = str.maketrans({"ﬁ": "fi", "ﬂ": "fl", "ﬀ": "ff", "ﬃ": "ffi", "ﬄ": "ffl"})
+
 
 def toks(s):
-    return Counter(re.findall(r"[^\W_]+", s.lower().replace("-", "")))
+    return Counter(re.findall(r"[^\W_]+", s.lower().translate(_LIGATURES).replace("-", "")))
 
 
 def main(pdf, epub):

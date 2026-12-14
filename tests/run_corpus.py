@@ -65,7 +65,6 @@ def evaluate(args: tuple) -> dict:
             continue
         doc = etree.fromstring(z.read(n))
         body.append(" ".join(doc.xpath("//x:body//text()", namespaces=NS)))
-        body.extend(doc.xpath("//x:img/@alt", namespaces=NS))
         for p in doc.xpath("//x:p|//x:li|//x:dd|//x:dt", namespaces=NS):
             par = p.getparent()
             if par is not None and par.get("class") in ("toc", "index"):
