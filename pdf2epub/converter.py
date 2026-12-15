@@ -274,8 +274,22 @@ def _extract_authors(blocks: list[Block], body_size: float) -> Optional[str]:
             if authors:
                 seen_institution = True
             continue
-        # Single-name block fallback
-        if len(t) > 60 or len(t) < 3 or len(b.lines) > 2:
+        if len(t) < 3:
+            continue
+        if len(t) > 60:
+            parts = [p.strip() for p in re.split(r",\s*(?:and\s+)?|\band\b", t) if p.strip()]
+            names = [_is_name(p) for p in parts]
+            valid = [n for n in names if n]
+            if len(valid) >= 2 and len(valid) >= len(parts) * 0.5:
+                authors.extend(valid)
+                if not author_sz:
+                    author_sz = sz
+                seen_institution = False
+                continue
+            if seen_institution:
+                break
+            continue
+        if len(b.lines) > 2:
             if seen_institution:
                 break
             continue
