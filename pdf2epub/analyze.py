@@ -11,7 +11,7 @@ from .model import Block, FootnoteDef, ImageItem, Line, PageData, TableItem
 from .text import BULLETS, TERMINAL, list_marker, norm_key, norm_title
 
 CAPTION_RE = re.compile(r"^\s*(fig(?:ure)?s?\.?|table|tab\.|chart|diagram|photo|plate|scheme|listing|exhibit)"
-                        r"\s*[\dIVXA-Z]+[.:)\s-]", re.I)
+                        r"\s*[\dIVXA-Z]+[.:)\s\-–—]", re.I)
 PAGE_NUM_RE = re.compile(r"^\s*(page\s+)?[-–—\s]*(\d{1,5}|[ivxlc]{1,7})[-–—\s]*(of\s+\d+|/\s*\d+)?\s*$", re.I)
 TOC_LINE_RE = re.compile(r"^(?P<t>.*?\S)\s*(?:\.[\s.]{2,}|·{2,}|…+|\s{2,})\s*(?P<n>\d{1,4}|[ivxlc]{1,6})\s*$", re.I)
 INDEX_ENTRY_RE = re.compile(r"^(.{2,50}?)\s+(\d{1,4}(?:[,–-]\s*\d{1,4})*)$")
