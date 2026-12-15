@@ -1,8 +1,24 @@
-"""Benchmark pdf2epub against Calibre and Pandoc on the test corpus.
+"""Benchmark pdf2epub against other PDF-to-EPUB converters.
 
 Usage:
-    python tests/benchmark.py              # run all tools on all corpus docs
-    python tests/benchmark.py thinkpython  # single document
+    python tests/benchmark.py                        # all tools, all docs
+    python tests/benchmark.py --tools pdf2epub calibre  # specific tools
+    python tests/benchmark.py --summary-only         # print from cached results
+    python tests/benchmark.py --summary-only --markdown  # Markdown table
+
+Metrics:
+    recall     — fraction of PDF text-layer words found in EPUB (word overlap)
+    precision  — fraction of EPUB words that come from the PDF text layer
+    valid      — passes EPUBCheck 5.x
+    headings   — count of h1-h6 elements
+    tables     — count of <table> elements
+    images     — count of <img> elements
+    frag_pct   — % of paragraphs that are short non-terminal fragments
+
+Note on recall: the PDF text layer includes running headers, footers, page
+numbers, and print-production metadata. Tools that strip these (like pdf2epub)
+get lower recall but higher precision. A recall gap does not necessarily mean
+missing content—it often means less noise.
 """
 from __future__ import annotations
 
@@ -190,20 +206,142 @@ def run_calibre(pdf: str, out: str) -> float:
     return time.time() - t0
 
 
+def run_docling(pdf: str, out: str) -> float:
+    """Convert PDF via Docling (HTML output wrapped in minimal EPUB)."""
+    from docling.document_converter import DocumentConverter
+    t0 = time.time()
+    converter = DocumentConverter()
+    result = converter.convert(pdf)
+    html = result.document.export_to_html()
+    tmpdir = tempfile.mkdtemp()
+    _wrap_html_as_epub(html, out, tmpdir)
+    return time.time() - t0
+
+
+def _wrap_html_as_epub(html: str, epub_path: str, tmpdir: str) -> None:
+    """Wrap raw HTML into a minimal EPUB 3 container."""
+    import uuid
+    uid = str(uuid.uuid4())
+    os.makedirs(os.path.join(tmpdir, "META-INF"), exist_ok=True)
+    os.makedirs(os.path.join(tmpdir, "OEBPS"), exist_ok=True)
+
+    with open(os.path.join(tmpdir, "mimetype"), "w") as f:
+        f.write("application/epub+zip")
+
+    with open(os.path.join(tmpdir, "META-INF", "container.xml"), "w") as f:
+        f.write('<?xml version="1.0"?>\n'
+                '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container" version="1.0">\n'
+                '  <rootfiles><rootfile full-path="OEBPS/content.opf" '
+                'media-type="application/oebps-package+xml"/></rootfiles>\n'
+                '</container>')
+
+    xhtml = (f'<?xml version="1.0" encoding="utf-8"?>\n'
+             f'<html xmlns="http://www.w3.org/1999/xhtml">\n'
+             f'<head><title>Docling conversion</title></head>\n'
+             f'<body>\n{html}\n</body></html>')
+    with open(os.path.join(tmpdir, "OEBPS", "chapter.xhtml"), "w") as f:
+        f.write(xhtml)
+
+    opf = (f'<?xml version="1.0" encoding="utf-8"?>\n'
+           f'<package xmlns="http://www.idpf.org/2007/opf" unique-identifier="uid" version="3.0">\n'
+           f'  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">\n'
+           f'    <dc:identifier id="uid">{uid}</dc:identifier>\n'
+           f'    <dc:title>Docling conversion</dc:title>\n'
+           f'    <dc:language>en</dc:language>\n'
+           f'    <meta property="dcterms:modified">2024-01-01T00:00:00Z</meta>\n'
+           f'  </metadata>\n'
+           f'  <manifest>\n'
+           f'    <item id="ch" href="chapter.xhtml" media-type="application/xhtml+xml"/>\n'
+           f'    <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>\n'
+           f'  </manifest>\n'
+           f'  <spine><itemref idref="ch"/></spine>\n'
+           f'</package>')
+    with open(os.path.join(tmpdir, "OEBPS", "content.opf"), "w") as f:
+        f.write(opf)
+
+    nav = ('<?xml version="1.0" encoding="utf-8"?>\n'
+           '<html xmlns="http://www.w3.org/1999/xhtml" '
+           'xmlns:epub="http://www.idpf.org/2007/ops">\n'
+           '<head><title>Navigation</title></head><body>\n'
+           '<nav epub:type="toc"><ol><li><a href="chapter.xhtml">Content</a></li></ol></nav>\n'
+           '</body></html>')
+    with open(os.path.join(tmpdir, "OEBPS", "nav.xhtml"), "w") as f:
+        f.write(nav)
+
+    with zipfile.ZipFile(epub_path, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("mimetype", "application/epub+zip", compress_type=zipfile.ZIP_STORED)
+        for root, _dirs, files in os.walk(tmpdir):
+            for fn in files:
+                fp = os.path.join(root, fn)
+                arcname = os.path.relpath(fp, tmpdir)
+                if arcname == "mimetype":
+                    continue
+                zf.write(fp, arcname)
+
+
+def run_pymupdf4llm(pdf: str, out: str) -> float:
+    """Convert PDF via pymupdf4llm (Markdown output wrapped in EPUB)."""
+    import pymupdf4llm
+    t0 = time.time()
+    md = pymupdf4llm.to_markdown(pdf)
+    html = _md_to_html(md)
+    tmpdir = tempfile.mkdtemp()
+    _wrap_html_as_epub(html, out, tmpdir)
+    return time.time() - t0
+
+
+def _md_to_html(md: str) -> str:
+    """Convert Markdown to HTML using simple regex transforms."""
+    import html as html_mod
+    lines = md.split("\n")
+    out_lines = []
+    for line in lines:
+        if line.startswith("# "):
+            out_lines.append(f"<h1>{html_mod.escape(line[2:])}</h1>")
+        elif line.startswith("## "):
+            out_lines.append(f"<h2>{html_mod.escape(line[3:])}</h2>")
+        elif line.startswith("### "):
+            out_lines.append(f"<h3>{html_mod.escape(line[4:])}</h3>")
+        elif line.startswith("#### "):
+            out_lines.append(f"<h4>{html_mod.escape(line[5:])}</h4>")
+        elif line.strip() == "":
+            out_lines.append("")
+        elif line.startswith("!["):
+            out_lines.append("")
+        else:
+            out_lines.append(f"<p>{html_mod.escape(line)}</p>")
+    return "\n".join(out_lines)
+
+
 TOOLS = {
     "pdf2epub": run_pdf2epub,
     "calibre": run_calibre,
+    "docling": run_docling,
+    "pymupdf4llm": run_pymupdf4llm,
 }
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Benchmark pdf2epub against Calibre and Pandoc")
+    ap = argparse.ArgumentParser(description="Benchmark pdf2epub against other PDF converters")
     ap.add_argument("names", nargs="*", help="corpus names to benchmark (default: all)")
     ap.add_argument("--tools", nargs="*", default=list(TOOLS.keys()),
                     help="tools to benchmark (default: all)")
     ap.add_argument("--output", default=os.path.join(HERE, "benchmark_results.json"),
                     help="output JSON path")
+    ap.add_argument("--summary-only", action="store_true",
+                    help="print summary from existing results without re-running")
+    ap.add_argument("--markdown", action="store_true",
+                    help="output summary as Markdown table")
     a = ap.parse_args()
+
+    if a.summary_only:
+        if not os.path.exists(a.output):
+            print(f"No results file at {a.output}", file=sys.stderr)
+            return 1
+        with open(a.output) as f:
+            results = json.load(f)
+        dirs = sorted(results.keys())
+        return _print_summary(results, dirs, markdown=a.markdown)
 
     # Check tool availability
     available_tools = {}
@@ -214,6 +352,20 @@ def main() -> int:
             available_tools[t] = TOOLS[t]
         elif t == "pandoc" and shutil.which("pandoc"):
             available_tools[t] = TOOLS[t]
+        elif t == "docling":
+            try:
+                import importlib
+                importlib.import_module("docling.document_converter")
+                available_tools[t] = TOOLS[t]
+            except ImportError:
+                print(f"  {t}: not installed, skipping", file=sys.stderr)
+        elif t == "pymupdf4llm":
+            try:
+                import importlib
+                importlib.import_module("pymupdf4llm")
+                available_tools[t] = TOOLS[t]
+            except ImportError:
+                print(f"  {t}: not installed, skipping", file=sys.stderr)
         else:
             print(f"  {t}: not found, skipping", file=sys.stderr)
 
@@ -225,7 +377,15 @@ def main() -> int:
     if a.names:
         dirs = [d for d in dirs if d in a.names]
 
+    # Load existing results to merge with (supports incremental tool runs)
     results = {}
+    if os.path.exists(a.output):
+        try:
+            with open(a.output) as f:
+                results = json.load(f)
+        except (json.JSONDecodeError, IOError):
+            pass
+
     for name in dirs:
         pdfs = [f for f in os.listdir(os.path.join(CORPUS, name)) if f.endswith(".pdf")]
         if not pdfs:
@@ -236,7 +396,8 @@ def main() -> int:
         print(f"{'='*60}")
 
         ref = pdf_ref_tokens(pdf)
-        results[name] = {}
+        if name not in results:
+            results[name] = {}
 
         for tool_name, tool_fn in available_tools.items():
             tmpdir = tempfile.mkdtemp()
@@ -267,38 +428,27 @@ def main() -> int:
         json.dump(results, f, indent=2)
     print(f"\nResults saved to {a.output}")
 
-    # Print summary table
-    print(f"\n{'='*120}")
-    print("SUMMARY")
-    print(f"{'='*120}")
+    return _print_summary(results, sorted(results.keys()), markdown=a.markdown)
 
-    # Aggregate metrics
-    tool_names = list(available_tools.keys())
-    agg = {t: {"recall": [], "precision": [], "valid": 0, "total": 0, "headings": 0,
-               "tables": 0, "images": 0, "frag": [], "secs": [], "toc": 0,
-               "page_list": 0, "metadata_fields": []} for t in tool_names}
 
-    header = f"{'doc':15s}"
-    for t in tool_names:
-        header += f" | {'recall':>8s} {'prec':>8s} {'valid':>5s} {'heads':>5s} {'tbls':>5s} {'imgs':>5s} {'frag%':>5s} {'secs':>5s}"
-    print(header)
-    print("-" * len(header))
+def _print_summary(results: dict, dirs: list[str], *, markdown: bool = False) -> int:
+    all_tools_in_results: set[str] = set()
+    for doc_data in results.values():
+        all_tools_in_results.update(doc_data.keys())
+    tool_names = sorted(all_tools_in_results, key=lambda t: (t != "pdf2epub", t))
+
+    agg: dict[str, dict] = {t: {"recall": [], "precision": [], "f1": [], "valid": 0,
+        "total": 0, "headings": 0, "tables": 0, "images": 0, "frag": [], "secs": [],
+        "toc": 0, "page_list": 0, "metadata_fields": []} for t in tool_names}
 
     for name in dirs:
-        if name not in results:
-            continue
-        row = f"{name:15s}"
         for t in tool_names:
-            m = results[name].get(t, {})
-            if "error" in m:
-                row += f" | {'ERR':>8s} {'':>8s} {'':>5s} {'':>5s} {'':>5s} {'':>5s} {'':>5s} {'':>5s}"
+            m = results.get(name, {}).get(t, {})
+            if "error" in m or "recall" not in m:
                 continue
-            v = "✓" if m.get("valid") else "✗"
-            row += (f" | {m.get('recall',0):8.4f} {m.get('precision',0):8.4f} "
-                    f"{v:>5s} {m.get('headings',0):5d} {m.get('tables',0):5d} "
-                    f"{m.get('images',0):5d} {m.get('frag_pct',0):5.1f} {m.get('secs',0):5.1f}")
-            agg[t]["recall"].append(m.get("recall", 0))
-            agg[t]["precision"].append(m.get("precision", 0))
+            agg[t]["recall"].append(m["recall"])
+            agg[t]["precision"].append(m["precision"])
+            agg[t]["f1"].append(_f1(m["recall"], m["precision"]))
             agg[t]["valid"] += 1 if m.get("valid") else 0
             agg[t]["total"] += 1
             agg[t]["headings"] += m.get("headings", 0)
@@ -310,25 +460,58 @@ def main() -> int:
             agg[t]["page_list"] += 1 if m.get("has_page_list") else 0
             meta = m.get("metadata", {})
             agg[t]["metadata_fields"].append(sum(1 for v in meta.values() if v))
+
+    if markdown:
+        return _print_markdown(agg, tool_names, results, dirs)
+
+    # Plain-text summary
+    print(f"\n{'='*120}")
+    print("SUMMARY")
+    print(f"{'='*120}")
+
+    header = f"{'doc':15s}"
+    for t in tool_names:
+        header += f" | {'recall':>8s} {'prec':>8s} {'valid':>5s} {'heads':>5s} {'tbls':>5s} {'imgs':>5s} {'frag%':>5s} {'secs':>5s}"
+    print(header)
+    print("-" * len(header))
+
+    for name in dirs:
+        row = f"{name:15s}"
+        for t in tool_names:
+            m = results.get(name, {}).get(t, {})
+            if "error" in m or "recall" not in m:
+                row += f" | {'---':>8s} {'':>8s} {'':>5s} {'':>5s} {'':>5s} {'':>5s} {'':>5s} {'':>5s}"
+                continue
+            v = "✓" if m.get("valid") else "✗"
+            row += (f" | {m['recall']:8.4f} {m['precision']:8.4f} "
+                    f"{v:>5s} {m.get('headings',0):5d} {m.get('tables',0):5d} "
+                    f"{m.get('images',0):5d} {m.get('frag_pct',0):5.1f} {m.get('secs',0):5.1f}")
         print(row)
 
     print("-" * len(header))
-    # Averages
     avg_row = f"{'AVERAGE':15s}"
     for t in tool_names:
         a_ = agg[t]
         n = max(len(a_["recall"]), 1)
-        avg_r = sum(a_["recall"]) / n
-        avg_p = sum(a_["precision"]) / n
-        avg_f = sum(a_["frag"]) / n
-        avg_s = sum(a_["secs"]) / n
         vstr = f"{a_['valid']}/{a_['total']}"
-        avg_row += (f" | {avg_r:8.4f} {avg_p:8.4f} "
+        avg_row += (f" | {sum(a_['recall'])/n:8.4f} {sum(a_['precision'])/n:8.4f} "
                     f"{vstr:>5s} {a_['headings']:5d} {a_['tables']:5d} "
-                    f"{a_['images']:5d} {avg_f:5.1f} {avg_s:5.1f}")
+                    f"{a_['images']:5d} {sum(a_['frag'])/n:5.1f} {sum(a_['secs'])/n:5.1f}")
     print(avg_row)
 
-    # Feature comparison
+    _print_feature_table(agg, tool_names)
+    return 0
+
+
+def _avg(lst: list) -> float:
+    return sum(lst) / max(len(lst), 1)
+
+
+def _f1(r: float, p: float) -> float:
+    return 2 * r * p / max(r + p, 0.001)
+
+
+def _print_feature_table(agg: dict, tool_names: list[str]) -> None:
     print(f"\n{'='*80}")
     print("FEATURE COMPARISON")
     print(f"{'='*80}")
@@ -337,25 +520,63 @@ def main() -> int:
         feat_header += f" | {t:>12s}"
     print(feat_header)
     print("-" * len(feat_header))
-
     features = [
-        ("Avg Recall (text accuracy)", lambda t: f"{sum(agg[t]['recall'])/max(len(agg[t]['recall']),1):.4f}"),
-        ("Avg Precision", lambda t: f"{sum(agg[t]['precision'])/max(len(agg[t]['precision']),1):.4f}"),
+        ("Avg Recall (text accuracy)", lambda t: f"{_avg(agg[t]['recall']):.4f}"),
+        ("Avg Precision", lambda t: f"{_avg(agg[t]['precision']):.4f}"),
+        ("Avg F1 Score", lambda t: f"{_avg(agg[t]['f1']):.4f}"),
         ("Valid EPUBs", lambda t: f"{agg[t]['valid']}/{agg[t]['total']}"),
         ("Total Headings detected", lambda t: str(agg[t]["headings"])),
         ("Total Tables detected", lambda t: str(agg[t]["tables"])),
         ("Total Images extracted", lambda t: str(agg[t]["images"])),
-        ("Avg Fragment %", lambda t: f"{sum(agg[t]['frag'])/max(len(agg[t]['frag']),1):.1f}%"),
-        ("Avg Time (seconds)", lambda t: f"{sum(agg[t]['secs'])/max(len(agg[t]['secs']),1):.1f}"),
+        ("Avg Fragment %", lambda t: f"{_avg(agg[t]['frag']):.1f}%"),
+        ("Avg Time (seconds)", lambda t: f"{_avg(agg[t]['secs']):.1f}"),
         ("TOC Navigation", lambda t: f"{agg[t]['toc']}/{agg[t]['total']}"),
         ("Page-list Navigation", lambda t: f"{agg[t]['page_list']}/{agg[t]['total']}"),
-        ("Avg Metadata Fields", lambda t: f"{sum(agg[t]['metadata_fields'])/max(len(agg[t]['metadata_fields']),1):.1f}/7"),
+        ("Avg Metadata Fields", lambda t: f"{_avg(agg[t]['metadata_fields']):.1f}/7"),
     ]
     for feat_name, feat_fn in features:
         row = f"{feat_name:35s}"
         for t in tool_names:
             row += f" | {feat_fn(t):>12s}"
         print(row)
+
+
+def _print_markdown(agg: dict, tool_names: list[str], results: dict, dirs: list[str]) -> int:
+    n_docs = max(agg[tool_names[0]]["total"], 1) if tool_names else 0
+    print(f"## Benchmark Results ({n_docs} documents)\n")
+    print("| Metric |", " | ".join(f"**{t}**" for t in tool_names), "|")
+    print("|---|" + "|".join("---:" for _ in tool_names) + "|")
+    rows = [
+        ("Avg Recall", lambda t: f"{_avg(agg[t]['recall']):.3f}"),
+        ("Avg Precision", lambda t: f"{_avg(agg[t]['precision']):.3f}"),
+        ("**Avg F1 Score**", lambda t: f"**{_avg(agg[t]['f1']):.3f}**"),
+        ("Valid EPUBs", lambda t: f"{agg[t]['valid']}/{agg[t]['total']}"),
+        ("Headings detected", lambda t: str(agg[t]["headings"])),
+        ("Tables detected", lambda t: str(agg[t]["tables"])),
+        ("Images extracted", lambda t: str(agg[t]["images"])),
+        ("Avg Fragmentation", lambda t: f"{_avg(agg[t]['frag']):.1f}%"),
+        ("Avg Speed (sec)", lambda t: f"{_avg(agg[t]['secs']):.1f}"),
+        ("TOC Navigation", lambda t: f"{agg[t]['toc']}/{agg[t]['total']}"),
+        ("Page-list Nav", lambda t: f"{agg[t]['page_list']}/{agg[t]['total']}"),
+        ("Metadata (of 7)", lambda t: f"{_avg(agg[t]['metadata_fields']):.1f}"),
+    ]
+    for label, fn in rows:
+        vals = " | ".join(fn(t) for t in tool_names)
+        print(f"| {label} | {vals} |")
+
+    # Per-doc recall table
+    print(f"\n### Per-document recall\n")
+    print("| Document |", " | ".join(tool_names), "|")
+    print("|---|" + "|".join("---:" for _ in tool_names) + "|")
+    for name in dirs:
+        vals = []
+        for t in tool_names:
+            m = results.get(name, {}).get(t, {})
+            if "recall" in m:
+                vals.append(f"{m['recall']:.3f}")
+            else:
+                vals.append("---")
+        print(f"| {name} | {' | '.join(vals)} |")
 
     return 0
 
