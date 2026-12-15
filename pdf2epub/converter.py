@@ -17,7 +17,7 @@ from .layout import reading_order
 from .model import Block, FootnoteDef
 from .mathml import equation_number
 from .render import RenderCtx, inline_html, render_blocks
-from .text import guess_language, norm_title, strip_numbering
+from .text import dehyphenate_text, guess_language, norm_title, strip_numbering
 
 log = logging.getLogger("pdf2epub")
 
@@ -286,7 +286,7 @@ def _extract_abstract(blocks: list[Block]) -> Optional[str]:
                 if nb.kind == "para":
                     parts.append(nb.text.strip())
             if parts:
-                abstract = " ".join(parts)
+                abstract = dehyphenate_text(" ".join(parts))
                 if len(abstract) > 2000:
                     abstract = abstract[:1997] + "..."
                 return abstract
@@ -295,7 +295,7 @@ def _extract_abstract(blocks: list[Block]) -> Optional[str]:
             t = b.text.strip()
             m = re.match(r"^abstract[\s.:—–-]+", t, re.I)
             if m:
-                abstract = t[m.end():].strip()
+                abstract = dehyphenate_text(t[m.end():].strip())
                 if len(abstract) > 2000:
                     abstract = abstract[:1997] + "..."
                 return abstract if len(abstract) >= 40 else None

@@ -149,3 +149,23 @@ def known_word(w: str, words: set[str]) -> bool:
         if w.endswith(suf) and len(w) - len(suf) >= 3 and (w[: -len(suf)] + repl) in words:
             return True
     return False
+
+
+_DEHYPH_RE = re.compile(r"([a-zA-ZÀ-ɏ]+)[-­]\s+([a-zA-ZÀ-ɏ]+)")
+
+
+def dehyphenate_text(text: str) -> str:
+    """Remove typographic hyphens from plain text that was joined from PDF lines."""
+    words = english_words()
+
+    def _repl(m: re.Match) -> str:
+        pre, suf = m.group(1), m.group(2)
+        joined = pre + suf
+        if words:
+            if joined.lower() in words or known_word(joined.lower(), words):
+                return joined
+            if pre.lower() in _COMPOUND_PREFIX:
+                return m.group(0)
+        return joined
+
+    return _DEHYPH_RE.sub(_repl, text)
