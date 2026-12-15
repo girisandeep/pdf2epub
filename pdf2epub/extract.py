@@ -101,18 +101,32 @@ class OcrEngine:
 
 
 # ------------------------------------------------------------------ line building
+_LATEX_URL_BREAK = re.compile(
+    r"(?<=\w)\. (?=\w)"
+    r"|(?<=\w) \.(?=\w)"
+    r"| ?/ ?(?=\w)"
+    r"|(?<=\w)_ (?=\w)"
+    r"|(?<=\w) _(?=\w)"
+    r"|: (?=//)"
+)
+
+
 def _span_from_dict(s: dict) -> Optional[Span]:
     text = clean(s["text"])
     if not text:
         return None
     font = s.get("font", "")
     flags = s.get("flags", 0)
+    is_mono = bool(flags & 8) or bool(_MONO.search(font))
+    is_italic = bool(flags & 2) or bool(_ITALIC.search(font))
+    if is_mono and is_italic:
+        text = _LATEX_URL_BREAK.sub(lambda m: m.group().replace(" ", ""), text)
     return Span(
         text=text, size=float(s["size"]), bbox=tuple(s["bbox"]), origin_y=float(s["origin"][1]),
         bold=bool(flags & 16) or bool(_BOLD.search(font)),
-        italic=bool(flags & 2) or bool(_ITALIC.search(font)),
-        mono=bool(flags & 8) or bool(_MONO.search(font)),
-        font=font,      # MuPDF's superscript flag fires after any lowered glyph, so scripts are found geometrically
+        italic=is_italic,
+        mono=is_mono,
+        font=font,
     )
 
 
@@ -563,35 +577,6 @@ def _vector_figures(page: pymupdf.Page, lines: list[Line], tables: list[TableIte
                or (i.kind == "figure" and _overlap(i.bbox, tuple(r)) > 0.5 * min(_area(i.bbox), _area(tuple(r))))
                for i in images):
             continue
-        # Capture nearby small-font text (axis labels, tick marks) just outside the figure
-        margin = 20
-        expanded = (r.x0 - margin, r.y0 - margin, r.x1 + margin, r.y1 + margin)
-        median_size = sorted(l.size for l in lines)[len(lines) // 2] if lines else 10
-        nearby = []
-        for l in lines:
-            if l in inside:
-                continue
-            if not _inside(l.bbox, expanded, 0.5):
-                continue
-            if l.size >= median_size * 0.85 or len(l.text.strip()) >= 40:
-                continue
-            lt = l.text.strip()
-            # Skip section headings (e.g. "6.4 EXPERIMENT: ...") that use small caps
-            if re.match(r"\d+(\.\d+)*\s+[A-Za-z]", lt):
-                continue
-            alpha = sum(c.isalpha() for c in lt)
-            if alpha >= 8 and sum(c.isupper() for c in lt) > 0.6 * alpha:
-                continue
-            nearby.append(l)
-        inside += nearby
-        if nearby:
-            # Expand render clip to include captured labels
-            all_x0 = min(l.bbox[0] for l in inside)
-            all_y0 = min(l.bbox[1] for l in inside)
-            all_x1 = max(l.bbox[2] for l in inside)
-            all_y1 = max(l.bbox[3] for l in inside)
-            r = pymupdf.Rect(min(r.x0, all_x0), min(r.y0, all_y0),
-                             max(r.x1, all_x1), max(r.y1, all_y1))
         data, w, h = _render_clip(page, tuple(r + (-2, -2, 2, 2)))
         alt = " ".join(l.text.strip() for l in sorted(inside, key=lambda l: (round(l.y0 / 3), l.x0)) if l.text.strip())
         figs.append(ImageItem(bbox=tuple(r), page=page.number, data=data, ext="png", px_w=w, px_h=h,
