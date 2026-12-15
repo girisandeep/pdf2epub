@@ -497,7 +497,7 @@ def _fn_aside(fn: FootnoteDef, ctx: RenderCtx) -> str:
     lines[0] = Line(bbox=first.bbox, page=first.page, spans=spans)
     body = inline_html(lines, ctx, strip_bold=False)
     return (f'<aside epub:type="footnote" role="doc-footnote" id="{fn.id}" class="footnote">'
-            f'<p><a href="#r{fn.id}" class="fn-back">{escape(fn.marker)}</a> {body}</p></aside>')
+            f'<p><a epub:type="backlink" role="doc-backlink" href="#r{fn.id}" class="fn-back">{escape(fn.marker)}</a> {body}</p></aside>')
 
 
 def render_blocks(blocks: list[Block], ctx: RenderCtx, *, heading_id,

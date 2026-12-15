@@ -912,6 +912,8 @@ def _is_equation_debris(b: Block) -> bool:
     words = re.findall(r"[A-Za-z]{3,}", t)
     if len(words) >= 2:
         return False
+    if not words and len(t) <= 5:
+        return True
     alpha = sum(1 for c in t if c.isalpha())
     return alpha <= len(t) * 0.5
 
@@ -1086,7 +1088,22 @@ def merge_continuations(blocks: list[Block], c: Counters) -> list[Block]:
                 condensed.append(b)
         out = condensed
     out = _merge_equation_debris(out, c)
-    return out
+    final: list[Block] = []
+    for b in out:
+        if b.kind == "para" and b.marker is None and final:
+            prev = final[-1]
+            if prev.kind == "para" and prev.marker is None \
+                    and not prev.text.rstrip().endswith(TERMINAL) \
+                    and _starts_lower(b.text) \
+                    and not CAPTION_RE.match(b.text) \
+                    and not CAPTION_RE.match(prev.text):
+                prev.lines += b.lines
+                prev.full_last = b.full_last
+                prev.region, prev.page = b.region, b.page
+                c.merged_paragraphs += 1
+                continue
+        final.append(b)
+    return final
 
 
 _SECTION_NUM = re.compile(r"^\s*\d+(\.\d+)*[\s.]")
