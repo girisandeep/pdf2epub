@@ -238,12 +238,15 @@ def _extract_authors(blocks: list[Block], body_size: float) -> Optional[str]:
             end_idx = i
             break
         if b.kind == "para" and len(t) >= 120 and not _INSTITUTION_RE.search(t) and "@" not in t:
-            end_idx = i
-            break
+            nosup = _nosup_text(b.lines) if b.lines else t
+            parts = [p.strip() for p in re.split(r",\s*(?:and\s+)?|\band\b", nosup) if p.strip()]
+            if not (len(parts) >= 3 and all(len(p.split()) <= 5 for p in parts)):
+                end_idx = i
+                break
     if end_idx is None:
         end_idx = min(title_idx + 25, len(blocks))
-    _PARTICLES = {"de", "di", "van", "von", "der", "del", "la", "le", "al", "el",
-                   "and", "et", "und"}
+    _PARTICLES = {"de", "di", "van", "von", "der", "del", "den", "ter", "ten",
+                   "la", "le", "al", "el", "and", "et", "und", "dos", "da", "das"}
 
     def _is_name(s: str) -> str | None:
         name = _AUTHOR_JUNK.sub("", s).strip().rstrip(",").strip()
