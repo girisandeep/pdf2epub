@@ -58,7 +58,7 @@
         "page_numbers": false
       },
       "file_size_kb": 17.8,
-      "secs": 9.1
+      "secs": 3.2
     },
     "pdf2epub": {
       "recall": 0.8737,
@@ -88,7 +88,7 @@
         "page_numbers": true
       },
       "file_size_kb": 1396.0,
-      "secs": 2.8
+      "secs": 2.7
     },
     "calibre": {
       "recall": 0.89,
@@ -117,8 +117,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 84.8,
-      "secs": 2.3
+      "file_size_kb": 212.8,
+      "secs": 1.6
     }
   },
   "attention": {
@@ -154,7 +154,7 @@
     },
     "pymupdf4llm": {
       "recall": 0.9886,
-      "precision": 0.9356,
+      "precision": 0.9375,
       "valid": true,
       "valid_errors": 0,
       "chapters": 1,
@@ -163,8 +163,8 @@
       "images": 0,
       "lists": 0,
       "footnotes": 0,
-      "paras": 220,
-      "frag_pct": 23.2,
+      "paras": 218,
+      "frag_pct": 22.5,
       "mathjunk": 0,
       "dup": 0,
       "has_toc": true,
@@ -180,7 +180,7 @@
         "page_numbers": false
       },
       "file_size_kb": 16.5,
-      "secs": 17.5
+      "secs": 3.7
     },
     "pdf2epub": {
       "recall": 0.9413,
@@ -209,8 +209,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 1055.2,
-      "secs": 2.4
+      "file_size_kb": 1054.3,
+      "secs": 2.3
     },
     "calibre": {
       "recall": 0.9818,
@@ -239,7 +239,7 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 210.2,
+      "file_size_kb": 205.6,
       "secs": 2.1
     }
   },
@@ -275,8 +275,8 @@
       "secs": 20.0
     },
     "pymupdf4llm": {
-      "recall": 0.9742,
-      "precision": 0.917,
+      "recall": 0.9739,
+      "precision": 0.9183,
       "valid": true,
       "valid_errors": 0,
       "chapters": 1,
@@ -302,21 +302,21 @@
         "page_numbers": false
       },
       "file_size_kb": 31.1,
-      "secs": 23.2
+      "secs": 5.3
     },
     "pdf2epub": {
-      "recall": 0.9869,
+      "recall": 0.987,
       "precision": 0.9827,
       "valid": true,
       "valid_errors": 0,
       "chapters": 8,
       "headings": 17,
       "tables": 0,
-      "images": 47,
+      "images": 51,
       "lists": 3,
       "footnotes": 2,
-      "paras": 235,
-      "frag_pct": 0.9,
+      "paras": 237,
+      "frag_pct": 0.8,
       "mathjunk": 0,
       "dup": 0,
       "has_toc": true,
@@ -331,7 +331,7 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 1158.0,
+      "file_size_kb": 1132.1,
       "secs": 3.0
     },
     "calibre": {
@@ -361,8 +361,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 670.2,
-      "secs": 2.5
+      "file_size_kb": 777.0,
+      "secs": 2.7
     }
   },
   "bert": {
@@ -424,11 +424,11 @@
         "page_numbers": false
       },
       "file_size_kb": 24.2,
-      "secs": 4.0
+      "secs": 3.5
     },
     "pdf2epub": {
-      "recall": 0.9643,
-      "precision": 0.9884,
+      "recall": 0.9629,
+      "precision": 0.9877,
       "valid": true,
       "valid_errors": 0,
       "chapters": 9,
@@ -453,8 +453,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 479.5,
-      "secs": 2.8
+      "file_size_kb": 478.3,
+      "secs": 2.7
     },
     "calibre": {
       "recall": 0.9749,
@@ -483,7 +483,7 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 85.1,
+      "file_size_kb": 85.0,
       "secs": 1.5
     }
   },
@@ -519,34 +519,7 @@
       "secs": 8.8
     },
     "pymupdf4llm": {
-      "recall": 0.9881,
-      "precision": 0.9226,
-      "valid": true,
-      "valid_errors": 0,
-      "chapters": 1,
-      "headings": 16,
-      "tables": 0,
-      "images": 0,
-      "lists": 0,
-      "footnotes": 0,
-      "paras": 108,
-      "frag_pct": 13.9,
-      "mathjunk": 0,
-      "dup": 0,
-      "has_toc": true,
-      "has_page_list": false,
-      "has_cover": false,
-      "metadata": {
-        "title": true,
-        "author": false,
-        "language": true,
-        "date": false,
-        "description": false,
-        "accessibility": false,
-        "page_numbers": false
-      },
-      "file_size_kb": 13.0,
-      "secs": 3.0
+      "error": "'NoneType' object is not iterable"
     },
     "pdf2epub": {
       "recall": 0.9496,
@@ -605,8 +578,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 7307.8,
-      "secs": 2.8
+      "file_size_kb": 7305.3,
+      "secs": 2.9
     }
   },
   "ddpm": {
@@ -641,44 +614,17 @@
       "secs": 64.2
     },
     "pymupdf4llm": {
-      "recall": 0.9452,
-      "precision": 0.8453,
-      "valid": true,
-      "valid_errors": 0,
-      "chapters": 1,
-      "headings": 23,
-      "tables": 0,
-      "images": 0,
-      "lists": 0,
-      "footnotes": 0,
-      "paras": 289,
-      "frag_pct": 24.9,
-      "mathjunk": 0,
-      "dup": 0,
-      "has_toc": true,
-      "has_page_list": false,
-      "has_cover": false,
-      "metadata": {
-        "title": true,
-        "author": false,
-        "language": true,
-        "date": false,
-        "description": false,
-        "accessibility": false,
-        "page_numbers": false
-      },
-      "file_size_kb": 22.5,
-      "secs": 24.2
+      "error": "'NoneType' object is not iterable"
     },
     "pdf2epub": {
       "recall": 0.9675,
-      "precision": 0.9578,
+      "precision": 0.9579,
       "valid": true,
       "valid_errors": 0,
       "chapters": 7,
       "headings": 24,
       "tables": 5,
-      "images": 58,
+      "images": 59,
       "lists": 4,
       "footnotes": 0,
       "paras": 147,
@@ -697,8 +643,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 10032.0,
-      "secs": 4.0
+      "file_size_kb": 10041.5,
+      "secs": 3.9
     },
     "calibre": {
       "recall": 0.9337,
@@ -727,8 +673,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 10013.9,
-      "secs": 3.0
+      "file_size_kb": 10014.0,
+      "secs": 3.1
     }
   },
   "gpt3": {
@@ -763,18 +709,18 @@
       "secs": 158.3
     },
     "pymupdf4llm": {
-      "recall": 0.9882,
-      "precision": 0.8826,
+      "recall": 0.9879,
+      "precision": 0.8873,
       "valid": true,
       "valid_errors": 0,
       "chapters": 1,
-      "headings": 68,
+      "headings": 66,
       "tables": 0,
       "images": 0,
       "lists": 0,
       "footnotes": 0,
-      "paras": 1150,
-      "frag_pct": 22.1,
+      "paras": 1144,
+      "frag_pct": 21.9,
       "mathjunk": 0,
       "dup": 0,
       "has_toc": true,
@@ -789,8 +735,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 93.3,
-      "secs": 49.4
+      "file_size_kb": 93.2,
+      "secs": 31.7
     },
     "pdf2epub": {
       "recall": 0.9964,
@@ -803,7 +749,7 @@
       "images": 90,
       "lists": 10,
       "footnotes": 22,
-      "paras": 465,
+      "paras": 466,
       "frag_pct": 0.4,
       "mathjunk": 0,
       "dup": 0,
@@ -819,8 +765,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 6820.9,
-      "secs": 14.9
+      "file_size_kb": 6820.5,
+      "secs": 14.6
     },
     "calibre": {
       "recall": 0.9935,
@@ -849,8 +795,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 6680.5,
-      "secs": 16.4
+      "file_size_kb": 6665.2,
+      "secs": 17.1
     }
   },
   "irs_pub": {
@@ -885,34 +831,7 @@
       "secs": 12.2
     },
     "pymupdf4llm": {
-      "recall": 0.9954,
-      "precision": 0.9699,
-      "valid": true,
-      "valid_errors": 0,
-      "chapters": 1,
-      "headings": 13,
-      "tables": 0,
-      "images": 0,
-      "lists": 0,
-      "footnotes": 0,
-      "paras": 1083,
-      "frag_pct": 12.7,
-      "mathjunk": 0,
-      "dup": 0,
-      "has_toc": true,
-      "has_page_list": false,
-      "has_cover": false,
-      "metadata": {
-        "title": true,
-        "author": false,
-        "language": true,
-        "date": false,
-        "description": false,
-        "accessibility": false,
-        "page_numbers": false
-      },
-      "file_size_kb": 49.6,
-      "secs": 8.4
+      "error": "'NoneType' object is not iterable"
     },
     "pdf2epub": {
       "recall": 0.9909,
@@ -941,8 +860,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 821.7,
-      "secs": 6.3
+      "file_size_kb": 821.6,
+      "secs": 6.1
     },
     "calibre": {
       "recall": 0.9851,
@@ -971,8 +890,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 910.7,
-      "secs": 1.8
+      "file_size_kb": 909.5,
+      "secs": 2.3
     }
   },
   "kalman": {
@@ -1007,8 +926,8 @@
       "secs": 3.5
     },
     "pymupdf4llm": {
-      "recall": 0.9957,
-      "precision": 0.9129,
+      "recall": 0.9963,
+      "precision": 0.9107,
       "valid": true,
       "valid_errors": 0,
       "chapters": 1,
@@ -1034,7 +953,7 @@
         "page_numbers": false
       },
       "file_size_kb": 5.8,
-      "secs": 2.0
+      "secs": 1.7
     },
     "pdf2epub": {
       "recall": 0.9952,
@@ -1063,7 +982,7 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 81.3,
+      "file_size_kb": 81.4,
       "secs": 0.5
     },
     "calibre": {
@@ -1093,7 +1012,7 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 82.7,
+      "file_size_kb": 66.7,
       "secs": 1.1
     }
   },
@@ -1129,38 +1048,11 @@
       "secs": 28.2
     },
     "pymupdf4llm": {
-      "recall": 0.9891,
-      "precision": 0.9331,
-      "valid": true,
-      "valid_errors": 0,
-      "chapters": 1,
-      "headings": 40,
-      "tables": 0,
-      "images": 0,
-      "lists": 0,
-      "footnotes": 0,
-      "paras": 473,
-      "frag_pct": 26.0,
-      "mathjunk": 0,
-      "dup": 0,
-      "has_toc": true,
-      "has_page_list": false,
-      "has_cover": false,
-      "metadata": {
-        "title": true,
-        "author": false,
-        "language": true,
-        "date": false,
-        "description": false,
-        "accessibility": false,
-        "page_numbers": false
-      },
-      "file_size_kb": 33.7,
-      "secs": 19.1
+      "error": "'NoneType' object is not iterable"
     },
     "pdf2epub": {
-      "recall": 0.961,
-      "precision": 0.9763,
+      "recall": 0.9611,
+      "precision": 0.9764,
       "valid": true,
       "valid_errors": 0,
       "chapters": 11,
@@ -1185,8 +1077,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 476.2,
-      "secs": 17.3
+      "file_size_kb": 474.7,
+      "secs": 16.4
     },
     "calibre": {
       "recall": 0.9642,
@@ -1215,8 +1107,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 178.4,
-      "secs": 1.9
+      "file_size_kb": 197.1,
+      "secs": 2.0
     }
   },
   "mamba": {
@@ -1278,22 +1170,22 @@
         "page_numbers": false
       },
       "file_size_kb": 50.9,
-      "secs": 10.0
+      "secs": 6.9
     },
     "pdf2epub": {
-      "recall": 0.9617,
+      "recall": 0.9619,
       "precision": 0.9835,
       "valid": true,
       "valid_errors": 0,
       "chapters": 10,
       "headings": 61,
       "tables": 13,
-      "images": 25,
-      "lists": 31,
+      "images": 27,
+      "lists": 30,
       "footnotes": 2,
-      "paras": 415,
+      "paras": 413,
       "frag_pct": 0.2,
-      "mathjunk": 1,
+      "mathjunk": 0,
       "dup": 0,
       "has_toc": true,
       "has_page_list": true,
@@ -1307,8 +1199,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 817.7,
-      "secs": 5.5
+      "file_size_kb": 818.1,
+      "secs": 5.2
     },
     "calibre": {
       "recall": 0.9679,
@@ -1337,8 +1229,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 81.3,
-      "secs": 2.0
+      "file_size_kb": 77.2,
+      "secs": 2.4
     }
   },
   "math_proof": {
@@ -1400,11 +1292,11 @@
         "page_numbers": false
       },
       "file_size_kb": 25.5,
-      "secs": 3.9
+      "secs": 3.4
     },
     "pdf2epub": {
-      "recall": 0.9651,
-      "precision": 0.9786,
+      "recall": 0.965,
+      "precision": 0.9787,
       "valid": true,
       "valid_errors": 0,
       "chapters": 7,
@@ -1429,8 +1321,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 453.9,
-      "secs": 2.7
+      "file_size_kb": 453.8,
+      "secs": 3.7
     },
     "calibre": {
       "recall": 0.9839,
@@ -1459,8 +1351,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 188.5,
-      "secs": 2.1
+      "file_size_kb": 186.3,
+      "secs": 2.3
     }
   },
   "multilingual": {
@@ -1522,7 +1414,7 @@
         "page_numbers": false
       },
       "file_size_kb": 2.5,
-      "secs": 0.9
+      "secs": 0.7
     },
     "pdf2epub": {
       "recall": 1.0,
@@ -1581,8 +1473,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 136.4,
-      "secs": 0.7
+      "file_size_kb": 18.0,
+      "secs": 0.8
     }
   },
   "nist_ai": {
@@ -1617,38 +1509,11 @@
       "secs": 57.7
     },
     "pymupdf4llm": {
-      "recall": 0.9966,
-      "precision": 0.9351,
-      "valid": true,
-      "valid_errors": 0,
-      "chapters": 1,
-      "headings": 35,
-      "tables": 0,
-      "images": 0,
-      "lists": 0,
-      "footnotes": 0,
-      "paras": 518,
-      "frag_pct": 36.9,
-      "mathjunk": 0,
-      "dup": 0,
-      "has_toc": true,
-      "has_page_list": false,
-      "has_cover": false,
-      "metadata": {
-        "title": true,
-        "author": false,
-        "language": true,
-        "date": false,
-        "description": false,
-        "accessibility": false,
-        "page_numbers": false
-      },
-      "file_size_kb": 35.5,
-      "secs": 51.4
+      "error": "'NoneType' object is not iterable"
     },
     "pdf2epub": {
-      "recall": 0.966,
-      "precision": 0.9935,
+      "recall": 0.9654,
+      "precision": 0.9932,
       "valid": true,
       "valid_errors": 0,
       "chapters": 9,
@@ -1674,7 +1539,7 @@
         "page_numbers": true
       },
       "file_size_kb": 845.8,
-      "secs": 5.4
+      "secs": 6.6
     },
     "calibre": {
       "recall": 0.9721,
@@ -1703,8 +1568,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 1829.1,
-      "secs": 4.8
+      "file_size_kb": 1824.9,
+      "secs": 5.2
     }
   },
   "nist_identity": {
@@ -1739,17 +1604,17 @@
       "secs": 105.7
     },
     "pymupdf4llm": {
-      "recall": 0.946,
-      "precision": 0.9107,
+      "recall": 0.9462,
+      "precision": 0.9127,
       "valid": true,
       "valid_errors": 0,
       "chapters": 1,
-      "headings": 6,
+      "headings": 5,
       "tables": 0,
       "images": 0,
       "lists": 0,
       "footnotes": 0,
-      "paras": 1127,
+      "paras": 1130,
       "frag_pct": 42.8,
       "mathjunk": 0,
       "dup": 0,
@@ -1765,12 +1630,12 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 45.4,
-      "secs": 23.6
+      "file_size_kb": 45.3,
+      "secs": 16.0
     },
     "pdf2epub": {
-      "recall": 0.92,
-      "precision": 0.9977,
+      "recall": 0.9201,
+      "precision": 0.998,
       "valid": true,
       "valid_errors": 0,
       "chapters": 21,
@@ -1796,7 +1661,7 @@
         "page_numbers": true
       },
       "file_size_kb": 1006.5,
-      "secs": 6.6
+      "secs": 6.8
     },
     "calibre": {
       "recall": 0.9433,
@@ -1826,7 +1691,7 @@
         "page_numbers": false
       },
       "file_size_kb": 436.1,
-      "secs": 4.7
+      "secs": 4.8
     }
   },
   "nlp_tables": {
@@ -1888,7 +1753,7 @@
         "page_numbers": false
       },
       "file_size_kb": 32.0,
-      "secs": 15.2
+      "secs": 6.2
     },
     "pdf2epub": {
       "recall": 0.9434,
@@ -1901,7 +1766,7 @@
       "images": 9,
       "lists": 1,
       "footnotes": 0,
-      "paras": 404,
+      "paras": 403,
       "frag_pct": 7.2,
       "mathjunk": 0,
       "dup": 0,
@@ -1917,8 +1782,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 629.4,
-      "secs": 4.7
+      "file_size_kb": 629.1,
+      "secs": 5.6
     },
     "calibre": {
       "recall": 0.9772,
@@ -1947,8 +1812,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 188.6,
-      "secs": 1.7
+      "file_size_kb": 270.7,
+      "secs": 2.3
     }
   },
   "resnet": {
@@ -2010,10 +1875,10 @@
         "page_numbers": false
       },
       "file_size_kb": 22.7,
-      "secs": 5.0
+      "secs": 3.8
     },
     "pdf2epub": {
-      "recall": 0.9827,
+      "recall": 0.9826,
       "precision": 0.9946,
       "valid": true,
       "valid_errors": 0,
@@ -2040,7 +1905,7 @@
         "page_numbers": true
       },
       "file_size_kb": 316.2,
-      "secs": 3.1
+      "secs": 3.6
     },
     "calibre": {
       "recall": 0.9925,
@@ -2069,8 +1934,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 40.3,
-      "secs": 1.6
+      "file_size_kb": 53.3,
+      "secs": 1.9
     }
   },
   "robotics": {
@@ -2132,21 +1997,21 @@
         "page_numbers": false
       },
       "file_size_kb": 24.3,
-      "secs": 11.8
+      "secs": 3.5
     },
     "pdf2epub": {
-      "recall": 0.9456,
-      "precision": 0.9685,
+      "recall": 0.946,
+      "precision": 0.9689,
       "valid": true,
       "valid_errors": 0,
       "chapters": 8,
       "headings": 36,
       "tables": 8,
-      "images": 44,
+      "images": 50,
       "lists": 1,
       "footnotes": 4,
-      "paras": 141,
-      "frag_pct": 0.7,
+      "paras": 142,
+      "frag_pct": 1.4,
       "mathjunk": 0,
       "dup": 0,
       "has_toc": true,
@@ -2161,8 +2026,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 696.7,
-      "secs": 2.9
+      "file_size_kb": 686.0,
+      "secs": 3.6
     },
     "calibre": {
       "recall": 0.9685,
@@ -2191,8 +2056,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 57.7,
-      "secs": 1.5
+      "file_size_kb": 179.3,
+      "secs": 1.6
     }
   },
   "scotus_opinion": {
@@ -2254,7 +2119,7 @@
         "page_numbers": false
       },
       "file_size_kb": 85.1,
-      "secs": 21.2
+      "secs": 11.0
     },
     "pdf2epub": {
       "recall": 0.9993,
@@ -2284,7 +2149,7 @@
         "page_numbers": true
       },
       "file_size_kb": 119.2,
-      "secs": 8.0
+      "secs": 10.2
     },
     "calibre": {
       "recall": 0.9374,
@@ -2313,8 +2178,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 188.2,
-      "secs": 1.8
+      "file_size_kb": 278.2,
+      "secs": 2.2
     }
   },
   "shannon": {
@@ -2376,7 +2241,7 @@
         "page_numbers": false
       },
       "file_size_kb": 55.8,
-      "secs": 20.6
+      "secs": 8.6
     },
     "pdf2epub": {
       "recall": 0.9782,
@@ -2406,7 +2271,7 @@
         "page_numbers": true
       },
       "file_size_kb": 2120.4,
-      "secs": 6.8
+      "secs": 8.1
     },
     "calibre": {
       "recall": 0.9491,
@@ -2435,8 +2300,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 177.7,
-      "secs": 3.0
+      "file_size_kb": 314.5,
+      "secs": 3.6
     }
   },
   "survey_llm": {
@@ -2471,8 +2336,8 @@
       "secs": 202.5
     },
     "pymupdf4llm": {
-      "recall": 0.9974,
-      "precision": 0.9812,
+      "recall": 0.9973,
+      "precision": 0.9813,
       "valid": true,
       "valid_errors": 0,
       "chapters": 1,
@@ -2498,20 +2363,20 @@
         "page_numbers": false
       },
       "file_size_kb": 280.7,
-      "secs": 43.0
+      "secs": 40.0
     },
     "pdf2epub": {
       "recall": 0.9874,
-      "precision": 0.9979,
+      "precision": 0.998,
       "valid": true,
       "valid_errors": 0,
       "chapters": 13,
       "headings": 120,
       "tables": 24,
-      "images": 69,
+      "images": 68,
       "lists": 147,
       "footnotes": 104,
-      "paras": 1905,
+      "paras": 1904,
       "frag_pct": 0.6,
       "mathjunk": 0,
       "dup": 0,
@@ -2527,8 +2392,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 3344.3,
-      "secs": 29.8
+      "file_size_kb": 3350.1,
+      "secs": 37.4
     },
     "calibre": {
       "recall": 0.988,
@@ -2558,7 +2423,7 @@
         "page_numbers": false
       },
       "file_size_kb": 3466.0,
-      "secs": 9.7
+      "secs": 12.2
     }
   },
   "thinkpython": {
@@ -2620,7 +2485,7 @@
         "page_numbers": false
       },
       "file_size_kb": 149.7,
-      "secs": 25.2
+      "secs": 23.6
     },
     "pdf2epub": {
       "recall": 0.9789,
@@ -2630,7 +2495,7 @@
       "chapters": 23,
       "headings": 249,
       "tables": 8,
-      "images": 32,
+      "images": 33,
       "lists": 66,
       "footnotes": 2,
       "paras": 3856,
@@ -2649,8 +2514,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 515.2,
-      "secs": 18.9
+      "file_size_kb": 517.0,
+      "secs": 29.2
     },
     "calibre": {
       "recall": 0.9864,
@@ -2679,8 +2544,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 352.1,
-      "secs": 3.6
+      "file_size_kb": 333.2,
+      "secs": 4.7
     }
   },
   "us_constitution": {
@@ -2742,7 +2607,7 @@
         "page_numbers": false
       },
       "file_size_kb": 69.6,
-      "secs": 11.1
+      "secs": 13.7
     },
     "pdf2epub": {
       "recall": 0.923,
@@ -2771,8 +2636,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 154.3,
-      "secs": 10.2
+      "file_size_kb": 153.3,
+      "secs": 11.5
     },
     "calibre": {
       "recall": 0.9307,
@@ -2801,8 +2666,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 283.3,
-      "secs": 2.1
+      "file_size_kb": 180.4,
+      "secs": 2.5
     }
   },
   "vae": {
@@ -2838,17 +2703,17 @@
     },
     "pymupdf4llm": {
       "recall": 0.9472,
-      "precision": 0.8123,
+      "precision": 0.8245,
       "valid": true,
       "valid_errors": 0,
       "chapters": 1,
-      "headings": 22,
+      "headings": 23,
       "tables": 0,
       "images": 0,
       "lists": 0,
       "footnotes": 0,
-      "paras": 208,
-      "frag_pct": 24.5,
+      "paras": 206,
+      "frag_pct": 24.3,
       "mathjunk": 0,
       "dup": 0,
       "has_toc": true,
@@ -2863,23 +2728,23 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 17.3,
-      "secs": 4.7
+      "file_size_kb": 16.7,
+      "secs": 3.5
     },
     "pdf2epub": {
-      "recall": 0.9437,
-      "precision": 0.9593,
+      "recall": 0.9447,
+      "precision": 0.9613,
       "valid": true,
       "valid_errors": 0,
       "chapters": 7,
       "headings": 23,
       "tables": 0,
-      "images": 64,
+      "images": 66,
       "lists": 5,
       "footnotes": 4,
-      "paras": 117,
+      "paras": 116,
       "frag_pct": 0.9,
-      "mathjunk": 2,
+      "mathjunk": 1,
       "dup": 0,
       "has_toc": true,
       "has_page_list": true,
@@ -2893,8 +2758,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 3882.9,
-      "secs": 2.9
+      "file_size_kb": 3900.2,
+      "secs": 3.4
     },
     "calibre": {
       "recall": 0.9384,
@@ -2923,8 +2788,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 2954.9,
-      "secs": 6.8
+      "file_size_kb": 3063.0,
+      "secs": 8.0
     }
   },
   "wiki_de": {
@@ -2959,38 +2824,11 @@
       "secs": 27.2
     },
     "pymupdf4llm": {
-      "recall": 0.9987,
-      "precision": 0.9,
-      "valid": true,
-      "valid_errors": 0,
-      "chapters": 1,
-      "headings": 32,
-      "tables": 0,
-      "images": 0,
-      "lists": 0,
-      "footnotes": 0,
-      "paras": 238,
-      "frag_pct": 11.8,
-      "mathjunk": 0,
-      "dup": 0,
-      "has_toc": true,
-      "has_page_list": false,
-      "has_cover": false,
-      "metadata": {
-        "title": true,
-        "author": false,
-        "language": true,
-        "date": false,
-        "description": false,
-        "accessibility": false,
-        "page_numbers": false
-      },
-      "file_size_kb": 25.2,
-      "secs": 4.0
+      "error": "'NoneType' object is not iterable"
     },
     "pdf2epub": {
-      "recall": 0.9989,
-      "precision": 0.9979,
+      "recall": 0.984,
+      "precision": 0.9905,
       "valid": true,
       "valid_errors": 0,
       "chapters": 11,
@@ -3015,8 +2853,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 346.0,
-      "secs": 2.1
+      "file_size_kb": 345.4,
+      "secs": 2.6
     },
     "calibre": {
       "recall": 0.9964,
@@ -3045,8 +2883,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 433.0,
-      "secs": 1.1
+      "file_size_kb": 326.8,
+      "secs": 1.3
     }
   },
   "wiki_en": {
@@ -3081,38 +2919,11 @@
       "secs": 43.0
     },
     "pymupdf4llm": {
-      "recall": 0.9993,
-      "precision": 0.9266,
-      "valid": true,
-      "valid_errors": 0,
-      "chapters": 1,
-      "headings": 42,
-      "tables": 0,
-      "images": 0,
-      "lists": 0,
-      "footnotes": 0,
-      "paras": 499,
-      "frag_pct": 9.8,
-      "mathjunk": 0,
-      "dup": 0,
-      "has_toc": true,
-      "has_page_list": false,
-      "has_cover": false,
-      "metadata": {
-        "title": true,
-        "author": false,
-        "language": true,
-        "date": false,
-        "description": false,
-        "accessibility": false,
-        "page_numbers": false
-      },
-      "file_size_kb": 55.2,
-      "secs": 8.2
+      "error": "'NoneType' object is not iterable"
     },
     "pdf2epub": {
-      "recall": 0.9991,
-      "precision": 0.9982,
+      "recall": 0.9814,
+      "precision": 0.9896,
       "valid": true,
       "valid_errors": 0,
       "chapters": 10,
@@ -3137,8 +2948,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 472.1,
-      "secs": 5.4
+      "file_size_kb": 470.2,
+      "secs": 6.7
     },
     "calibre": {
       "recall": 0.999,
@@ -3167,14 +2978,14 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 501.1,
-      "secs": 1.7
+      "file_size_kb": 606.9,
+      "secs": 2.1
     }
   },
   "arxiv_econ": {
     "pdf2epub": {
-      "recall": 0.9853,
-      "precision": 0.9737,
+      "recall": 0.9835,
+      "precision": 0.9728,
       "valid": true,
       "valid_errors": 0,
       "chapters": 7,
@@ -3199,8 +3010,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 7600.0,
-      "secs": 5.2
+      "file_size_kb": 7599.1,
+      "secs": 5.1
     },
     "calibre": {
       "recall": 0.9793,
@@ -3229,20 +3040,50 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 5416.7,
-      "secs": 12.1
+      "file_size_kb": 5427.4,
+      "secs": 12.4
+    },
+    "pymupdf4llm": {
+      "recall": 0.9901,
+      "precision": 0.9101,
+      "valid": true,
+      "valid_errors": 0,
+      "chapters": 1,
+      "headings": 8,
+      "tables": 0,
+      "images": 0,
+      "lists": 0,
+      "footnotes": 0,
+      "paras": 198,
+      "frag_pct": 21.7,
+      "mathjunk": 0,
+      "dup": 0,
+      "has_toc": true,
+      "has_page_list": false,
+      "has_cover": false,
+      "metadata": {
+        "title": true,
+        "author": false,
+        "language": true,
+        "date": false,
+        "description": false,
+        "accessibility": false,
+        "page_numbers": false
+      },
+      "file_size_kb": 22.1,
+      "secs": 10.0
     }
   },
   "arxiv_math_heavy": {
     "pdf2epub": {
-      "recall": 0.9706,
-      "precision": 0.9866,
+      "recall": 0.9705,
+      "precision": 0.9868,
       "valid": true,
       "valid_errors": 0,
       "chapters": 10,
       "headings": 34,
       "tables": 3,
-      "images": 362,
+      "images": 365,
       "lists": 15,
       "footnotes": 6,
       "paras": 279,
@@ -3261,7 +3102,7 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 11036.7,
+      "file_size_kb": 11031.8,
       "secs": 4.7
     },
     "calibre": {
@@ -3292,7 +3133,10 @@
         "page_numbers": false
       },
       "file_size_kb": 11236.2,
-      "secs": 2.6
+      "secs": 3.2
+    },
+    "pymupdf4llm": {
+      "error": "'NoneType' object is not iterable"
     }
   },
   "arxiv_vision": {
@@ -3323,8 +3167,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 6056.8,
-      "secs": 3.9
+      "file_size_kb": 6065.6,
+      "secs": 3.8
     },
     "calibre": {
       "recall": 0.967,
@@ -3353,8 +3197,11 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 54529.3,
-      "secs": 6.8
+      "file_size_kb": 54528.2,
+      "secs": 6.7
+    },
+    "pymupdf4llm": {
+      "error": "'NoneType' object is not iterable"
     }
   },
   "economics": {
@@ -3416,12 +3263,42 @@
         "page_numbers": false
       },
       "file_size_kb": 354.3,
-      "secs": 1.4
+      "secs": 1.5
+    },
+    "pymupdf4llm": {
+      "recall": 0.9948,
+      "precision": 0.8335,
+      "valid": true,
+      "valid_errors": 0,
+      "chapters": 1,
+      "headings": 11,
+      "tables": 0,
+      "images": 0,
+      "lists": 0,
+      "footnotes": 0,
+      "paras": 104,
+      "frag_pct": 15.4,
+      "mathjunk": 0,
+      "dup": 0,
+      "has_toc": true,
+      "has_page_list": false,
+      "has_cover": false,
+      "metadata": {
+        "title": true,
+        "author": false,
+        "language": true,
+        "date": false,
+        "description": false,
+        "accessibility": false,
+        "page_numbers": false
+      },
+      "file_size_kb": 8.6,
+      "secs": 3.6
     }
   },
   "linguistics": {
     "pdf2epub": {
-      "recall": 0.9355,
+      "recall": 0.9353,
       "precision": 0.9949,
       "valid": true,
       "valid_errors": 0,
@@ -3447,8 +3324,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 776.4,
-      "secs": 3.1
+      "file_size_kb": 775.7,
+      "secs": 3.0
     },
     "calibre": {
       "recall": 0.9868,
@@ -3477,14 +3354,44 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 237.6,
+      "file_size_kb": 115.9,
       "secs": 1.6
+    },
+    "pymupdf4llm": {
+      "recall": 0.9937,
+      "precision": 0.9447,
+      "valid": true,
+      "valid_errors": 0,
+      "chapters": 1,
+      "headings": 45,
+      "tables": 0,
+      "images": 0,
+      "lists": 0,
+      "footnotes": 0,
+      "paras": 375,
+      "frag_pct": 16.3,
+      "mathjunk": 0,
+      "dup": 0,
+      "has_toc": true,
+      "has_page_list": false,
+      "has_cover": false,
+      "metadata": {
+        "title": true,
+        "author": false,
+        "language": true,
+        "date": false,
+        "description": false,
+        "accessibility": false,
+        "page_numbers": false
+      },
+      "file_size_kb": 27.5,
+      "secs": 3.8
     }
   },
   "pure_math": {
     "pdf2epub": {
-      "recall": 0.8375,
-      "precision": 0.9524,
+      "recall": 0.8373,
+      "precision": 0.9521,
       "valid": true,
       "valid_errors": 0,
       "chapters": 2,
@@ -3493,7 +3400,7 @@
       "images": 121,
       "lists": 2,
       "footnotes": 8,
-      "paras": 58,
+      "paras": 59,
       "frag_pct": 0.0,
       "mathjunk": 2,
       "dup": 0,
@@ -3509,8 +3416,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 2390.7,
-      "secs": 1.6
+      "file_size_kb": 2385.4,
+      "secs": 1.9
     },
     "calibre": {
       "recall": 0.741,
@@ -3539,8 +3446,38 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 68.8,
-      "secs": 1.7
+      "file_size_kb": 73.9,
+      "secs": 2.0
+    },
+    "pymupdf4llm": {
+      "recall": 0.9432,
+      "precision": 0.7607,
+      "valid": true,
+      "valid_errors": 0,
+      "chapters": 1,
+      "headings": 8,
+      "tables": 0,
+      "images": 0,
+      "lists": 0,
+      "footnotes": 0,
+      "paras": 298,
+      "frag_pct": 33.6,
+      "mathjunk": 0,
+      "dup": 0,
+      "has_toc": true,
+      "has_page_list": false,
+      "has_cover": false,
+      "metadata": {
+        "title": true,
+        "author": false,
+        "language": true,
+        "date": false,
+        "description": false,
+        "accessibility": false,
+        "page_numbers": false
+      },
+      "file_size_kb": 14.0,
+      "secs": 2.1
     }
   }
 }
