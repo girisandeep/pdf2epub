@@ -576,7 +576,7 @@
         "page_numbers": true
       },
       "file_size_kb": 838.6,
-      "secs": 2.9
+      "secs": 3.0
     },
     "calibre": {
       "recall": 0.9734,
@@ -679,7 +679,7 @@
       "headings": 24,
       "tables": 5,
       "images": 58,
-      "lists": 4,
+      "lists": 3,
       "footnotes": 0,
       "paras": 147,
       "frag_pct": 0.7,
@@ -801,7 +801,7 @@
       "headings": 55,
       "tables": 54,
       "images": 90,
-      "lists": 10,
+      "lists": 9,
       "footnotes": 22,
       "paras": 465,
       "frag_pct": 0.4,
@@ -820,7 +820,7 @@
         "page_numbers": true
       },
       "file_size_kb": 6821.0,
-      "secs": 14.8
+      "secs": 15.0
     },
     "calibre": {
       "recall": 0.9935,
@@ -942,7 +942,7 @@
         "page_numbers": true
       },
       "file_size_kb": 821.6,
-      "secs": 6.2
+      "secs": 6.3
     },
     "calibre": {
       "recall": 0.9851,
@@ -1045,10 +1045,10 @@
       "headings": 13,
       "tables": 1,
       "images": 6,
-      "lists": 4,
+      "lists": 1,
       "footnotes": 0,
-      "paras": 38,
-      "frag_pct": 2.6,
+      "paras": 37,
+      "frag_pct": 2.7,
       "mathjunk": 0,
       "dup": 0,
       "has_toc": true,
@@ -1063,7 +1063,7 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 81.4,
+      "file_size_kb": 81.3,
       "secs": 0.5
     },
     "calibre": {
@@ -1186,7 +1186,7 @@
         "page_numbers": true
       },
       "file_size_kb": 476.2,
-      "secs": 16.4
+      "secs": 16.5
     },
     "calibre": {
       "recall": 0.9642,
@@ -1289,7 +1289,7 @@
       "headings": 61,
       "tables": 13,
       "images": 25,
-      "lists": 31,
+      "lists": 24,
       "footnotes": 2,
       "paras": 415,
       "frag_pct": 0.2,
@@ -1308,7 +1308,7 @@
         "page_numbers": true
       },
       "file_size_kb": 817.7,
-      "secs": 5.3
+      "secs": 5.4
     },
     "calibre": {
       "recall": 0.9679,
@@ -1918,7 +1918,7 @@
         "page_numbers": true
       },
       "file_size_kb": 629.4,
-      "secs": 4.7
+      "secs": 4.8
     },
     "calibre": {
       "recall": 0.9772,
@@ -2162,7 +2162,7 @@
         "page_numbers": true
       },
       "file_size_kb": 696.7,
-      "secs": 3.3
+      "secs": 2.9
     },
     "calibre": {
       "recall": 0.9685,
@@ -2509,10 +2509,10 @@
       "headings": 120,
       "tables": 24,
       "images": 69,
-      "lists": 147,
+      "lists": 127,
       "footnotes": 104,
       "paras": 1905,
-      "frag_pct": 0.6,
+      "frag_pct": 0.5,
       "mathjunk": 0,
       "dup": 0,
       "has_toc": true,
@@ -2527,7 +2527,7 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 3344.1,
+      "file_size_kb": 3344.2,
       "secs": 29.6
     },
     "calibre": {
@@ -2631,7 +2631,7 @@
       "headings": 249,
       "tables": 8,
       "images": 32,
-      "lists": 66,
+      "lists": 63,
       "footnotes": 2,
       "paras": 3856,
       "frag_pct": 0.5,
@@ -2650,7 +2650,7 @@
         "page_numbers": true
       },
       "file_size_kb": 514.7,
-      "secs": 18.9
+      "secs": 19.0
     },
     "calibre": {
       "recall": 0.9864,
@@ -3016,7 +3016,7 @@
         "page_numbers": true
       },
       "file_size_kb": 345.4,
-      "secs": 2.1
+      "secs": 2.5
     },
     "calibre": {
       "recall": 0.9964,
@@ -3138,7 +3138,7 @@
         "page_numbers": true
       },
       "file_size_kb": 470.2,
-      "secs": 5.2
+      "secs": 5.3
     },
     "calibre": {
       "recall": 0.999,

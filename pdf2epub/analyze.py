@@ -1192,12 +1192,7 @@ def build_lists(blocks: list[Block], c: Counters) -> list[Block]:
                 groups.append(g)
             for g in groups:
                 raw = g[0].marker[3]
-                valid = len(g) >= 2 or (kind == "bullet" and raw in SOLID_BULLETS) \
-                    or (kind == "bullet" and raw == "•")
-                if kind in ("alpha", "roman") and len(g) < 2:
-                    valid = False
-                if kind == "ordered" and len(g) < 2:
-                    valid = False
+                valid = len(g) >= 2
                 if not valid:
                     for x in g:
                         x.marker = None

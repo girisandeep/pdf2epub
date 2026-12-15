@@ -558,7 +558,13 @@ def render_blocks(blocks: list[Block], ctx: RenderCtx, *, heading_id,
             j = i
             while j < n and blocks[j].kind == "li":
                 j += 1
-            html.append(_render_list(blocks[i:j], ctx))
+            if j - i >= 2:
+                html.append(_render_list(blocks[i:j], ctx))
+            else:
+                for lb in blocks[i:j]:
+                    sink: list[FootnoteDef] = []
+                    html.append(f"<p>{inline_html(lb.lines, ctx, footnote_sink=sink)}</p>")
+                    html.extend(_fn_aside(fn, ctx) for fn in sink)
             i = j
             continue
         elif k == "separator":
