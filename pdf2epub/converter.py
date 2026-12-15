@@ -112,6 +112,23 @@ def _is_table_continuation(b) -> bool:
     return bool(t and len(t) < 80 and _TABLE_CONTINUATION_RE.match(t))
 
 
+def _set_contextual_alt(blocks: list[Block]) -> None:
+    """Set alt text for uncaptioned images from nearby paragraphs."""
+    n = len(blocks)
+    for i, b in enumerate(blocks):
+        if b.kind != "image" or b.caption or not b.image:
+            continue
+        if b.image.kind == "equation" or b.image.alt:
+            continue
+        for d in (1, -1, 2, -2):
+            j = i + d
+            if 0 <= j < n and blocks[j].kind == "para" and blocks[j].page == b.page:
+                t = blocks[j].text.strip()
+                if 10 < len(t) < 200:
+                    b.image.alt = t[:200]
+                    break
+
+
 _INSTITUTION_RE = re.compile(
     r"university|universiteit|universit[àé]|college|institute|department|laboratory|"
     r"school|research|group|center|centre|press|foundation|faculty|"
@@ -751,6 +768,7 @@ def convert(src: str, dst: Optional[str] = None, options: Optional[ConversionOpt
     counters.headings = sum(1 for b in blocks if b.kind == "heading")
     blocks = A.detect_toc(blocks, counters)
     blocks = A.attach_captions(blocks, body_size=stats.body_size)
+    _set_contextual_alt(blocks)
     blocks = A.merge_continuations(blocks, counters)
     blocks = [b for b in blocks if not (b.kind == "para" and not b.text.strip())]
     blocks = [b for b in blocks if not (
