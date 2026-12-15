@@ -117,6 +117,8 @@ _INSTITUTION_RE = re.compile(
     r"school|research|group|center|centre|press|foundation|faculty|"
     r"microsoft|google|facebook|meta ai|openai|deepmind|amazon|ibm|nvidia|"
     r"\bUC\b|\bMIT\b|\bCMU\b|\bETH\b|\bEPFL\b|\bINRIA\b|\bCNRS\b|"
+    r"\b(?:USA|UK|Canada|China|Japan|Germany|France|India|Korea|Italy|Spain|Brazil|"
+    r"Australia|Netherlands|Switzerland|Sweden|Russia|Israel|Singapore|Taiwan)\b|"
     r"@|\.edu|\.com|\.org", re.I)
 
 _AUTHOR_JUNK = re.compile(r"[∗†‡§¶\d,]+$")
@@ -175,12 +177,27 @@ def _extract_authors(blocks: list[Block], body_size: float) -> Optional[str]:
         return None
     first_page = blocks[0].page
     title_idx = None
+    first_heading = None
+    has_para_before_heading = False
     for i, b in enumerate(blocks):
         if b.page != first_page:
             break
-        if b.kind == "heading" and b.level == 1:
-            title_idx = i
-            break
+        if b.kind == "heading":
+            if first_heading is None:
+                first_heading = i
+            if b.level == 1 and not has_para_before_heading:
+                title_idx = i
+                break
+        elif b.kind == "para" and b.lines:
+            has_para_before_heading = True
+    if title_idx is None and first_heading is not None and first_heading > 0:
+        for i in range(first_heading):
+            b = blocks[i]
+            if b.kind == "para" and b.lines and len(b.lines) <= 3 and len(b.text.strip()) < 200:
+                sz = max(l.size for l in b.lines)
+                if sz >= body_size:
+                    title_idx = i
+                    break
     if title_idx is None:
         best_i, best_sz = None, body_size * 1.3
         for i, b in enumerate(blocks):
@@ -222,12 +239,18 @@ def _extract_authors(blocks: list[Block], body_size: float) -> Optional[str]:
         return name
 
     authors = []
+    seen_institution = False
+    author_sz = 0.0
     for i in range(title_idx + 1, end_idx):
         b = blocks[i]
         if b.kind not in ("para", "heading") or not b.lines:
             continue
         sz = max(l.size for l in b.lines)
-        if sz < body_size * 0.85 or sz > body_size * 1.5:
+        if sz < body_size * 0.75 or sz > body_size * 1.5:
+            continue
+        if author_sz and sz < author_sz * 0.8:
+            if seen_institution:
+                break
             continue
         # Try per-line extraction first (handles mixed name+institution blocks)
         if len(b.lines) >= 2:
@@ -241,19 +264,29 @@ def _extract_authors(blocks: list[Block], body_size: float) -> Optional[str]:
                     line_names.append(n)
             if line_names:
                 authors.extend(line_names)
+                if not author_sz:
+                    author_sz = sz
+                seen_institution = False
                 continue
         # Whole-block checks
         t = _nosup_text(b.lines)
-        if _INSTITUTION_RE.search(t):
-            continue
-        if "@" in t or t.startswith("http"):
+        if _INSTITUTION_RE.search(t) or "@" in t or t.startswith("http"):
+            if authors:
+                seen_institution = True
             continue
         # Single-name block fallback
         if len(t) > 60 or len(t) < 3 or len(b.lines) > 2:
+            if seen_institution:
+                break
             continue
         name = _is_name(t)
         if name:
             authors.append(name)
+            if not author_sz:
+                author_sz = sz
+            seen_institution = False
+        elif seen_institution:
+            break
     if not authors:
         authors = _authors_from_table(blocks, title_idx, end_idx)
     if not authors:
@@ -686,15 +719,15 @@ def convert(src: str, dst: Optional[str] = None, options: Optional[ConversionOpt
             toc = []
     blocks = A.classify_headings(blocks, toc, stats, counters)
     detected_title = A.detect_title(blocks, stats, is_bad_title=lambda t: bool(_BAD_TITLE.search(t)))
+    if not author:
+        author = _extract_authors(blocks, stats.body_size)
+    if not description:
+        description = _extract_abstract(blocks)
     blocks = A.detect_index(blocks)
     blocks = A.detect_separators(blocks)
     blocks = A.demote_pseudo_code(blocks)
     blocks = A.detect_algorithms(blocks)
     blocks = A.merge_continuations(blocks, counters)
-    if not author:
-        author = _extract_authors(blocks, stats.body_size)
-    if not description:
-        description = _extract_abstract(blocks)
     blocks = A.merge_title_page(blocks)
     blocks = A.format_bibliography(blocks)
     blocks = A.build_lists(blocks, counters)
