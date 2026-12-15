@@ -1634,15 +1634,21 @@ def detect_title(blocks: list[Block], st: DocStats) -> str | None:
         return None
     bi = blocks.index(best)
     title_text = best.text
-    if title_text.rstrip().endswith("-") and bi + 1 < len(blocks):
+    while bi + 1 < len(blocks):
         nxt = blocks[bi + 1]
-        if nxt.page == first_page and nxt.lines:
-            nsz = max(max(s.size for s in l.spans) if l.spans else l.size for l in nxt.lines)
-            if abs(nsz - best_size) < 2.0:
-                title_text = re.sub(r"-\s*$", "", title_text) + nxt.text
-                best.lines += nxt.lines
-                best.synthetic_text = re.sub(r"\s+", " ", title_text).strip()
-                blocks.remove(nxt)
+        if nxt.page != first_page or not nxt.lines:
+            break
+        nsz = max(max(s.size for s in l.spans) if l.spans else l.size for l in nxt.lines)
+        if abs(nsz - best_size) > 2.0:
+            break
+        tt = title_text.rstrip()
+        if tt.endswith("-"):
+            title_text = re.sub(r"-\s*$", "", title_text) + nxt.text
+        else:
+            title_text = tt + " " + nxt.text
+        best.lines += nxt.lines
+        blocks.remove(nxt)
+    best.synthetic_text = re.sub(r"\s+", " ", title_text).strip()
     if best.kind == "para":
         best.kind, best.level, best.marker = "heading", 1, None
     return re.sub(r"\s+", " ", title_text).strip()
