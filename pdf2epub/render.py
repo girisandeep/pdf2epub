@@ -188,8 +188,13 @@ def _xref_key(kind: str, number: str) -> str:
     return f"{k} {number}"
 
 
+_SUP_PLUS_IN_CITE = re.compile(r"([A-Za-z]{2})<sup>\+</sup>(\d)")
+
+
 def _insert_xrefs(html: str, ctx: RenderCtx) -> str:
     """Replace cross-reference mentions in rendered HTML with internal links."""
+    # Collapse <sup>+</sup> inside citation brackets so regex can match the full key
+    html = _SUP_PLUS_IN_CITE.sub(r"\1+\2", html)
     # Don't match inside HTML tags or existing <a> elements
     parts: list[str] = []
     pos = 0

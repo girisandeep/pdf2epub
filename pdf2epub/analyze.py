@@ -1788,11 +1788,30 @@ _BIB_AUTHOR_START = re.compile(
 )
 
 
+_PAGE_RANGE_AROUND = re.compile(r"[-–]")
+
+
+def _bib_pub_year(text: str) -> str:
+    """Extract the publication year from a bibliography entry, ignoring page ranges and arXiv IDs."""
+    candidates = []
+    for m in _BIB_YEAR.finditer(text[:250]):
+        s = m.start()
+        e = m.end()
+        before = text[max(0, s - 3):s]
+        after = text[e:min(len(text), e + 3)]
+        if _PAGE_RANGE_AROUND.search(before) or _PAGE_RANGE_AROUND.search(after):
+            continue
+        if e < len(text) and text[e] == "." and e + 4 < len(text) and text[e + 1:e + 5].isdigit():
+            continue
+        candidates.append(m.group(1))
+    return candidates[-1] if candidates else ""
+
+
 def _bib_author_key(text: str) -> str:
     """Extract 'lastname+year' key from an author-year bibliography entry."""
     t = text.strip()
     ym = _BIB_YEAR.search(t[:250])
-    year = ym.group(1) if ym else ""
+    year = _bib_pub_year(t)
     comma = t.find(",")
     if 0 < comma < (ym.start() if ym else len(t)):
         before = t[:comma].split()

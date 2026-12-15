@@ -481,7 +481,8 @@ def _build_xref_targets(blocks: list[Block], chapters: list[dict], ctx: RenderCt
 
         # --- bibliography entries ---
         if b.kind == "li" and b.anchor and b.anchor.startswith("bib"):
-            cite_key = b.anchor.rsplit("-", 1)[-1]
+            m_bib = re.match(r"bib\d+-(.+)", b.anchor)
+            cite_key = m_bib.group(1) if m_bib else b.anchor
             ctx.xref_targets.setdefault(f"cite {cite_key}", (file, b.anchor))
 
         # --- headings with section numbers ---
