@@ -1615,43 +1615,54 @@ def _drop_table_annotations(blocks: list[Block], drop: set[int], body_size: floa
             drop.add(i)
 
 
-def detect_title(blocks: list[Block], st: DocStats) -> str | None:
+def detect_title(blocks: list[Block], st: DocStats, is_bad_title=None) -> str | None:
     """Largest-type block on the first page; promoted to <h1> when it is clearly a title."""
     if not blocks:
         return None
     first_page = blocks[0].page
-    best, best_size = None, st.body_size * 1.5
+    min_size = st.body_size * 1.1
+    candidates = []
     for b in blocks:
         if b.page != first_page:
             break
         if b.kind in ("para", "heading") and b.lines and len(b.lines) <= 3 and len(b.text) <= 200:
             sz = max(max(s.size for s in l.spans) if l.spans else l.size for l in b.lines)
-            if sz > best_size + 0.3:
-                best, best_size = b, sz
-    if best is None:
-        return None
-    if TOC_LINE_RE.match(best.text.strip()):
-        return None
-    bi = blocks.index(best)
-    title_text = best.text
-    while bi + 1 < len(blocks):
-        nxt = blocks[bi + 1]
-        if nxt.page != first_page or not nxt.lines:
-            break
-        nsz = max(max(s.size for s in l.spans) if l.spans else l.size for l in nxt.lines)
-        if abs(nsz - best_size) > 2.0:
-            break
-        tt = title_text.rstrip()
-        if tt.endswith("-"):
-            title_text = re.sub(r"-\s*$", "", title_text) + nxt.text
-        else:
-            title_text = tt + " " + nxt.text
-        best.lines += nxt.lines
-        blocks.remove(nxt)
-    best.synthetic_text = re.sub(r"\s+", " ", title_text).strip()
-    if best.kind == "para":
-        best.kind, best.level, best.marker = "heading", 1, None
-    return re.sub(r"\s+", " ", title_text).strip()
+            if sz > min_size + 0.3:
+                candidates.append((sz, b))
+    candidates.sort(key=lambda x: -x[0])
+
+    for _, best in candidates:
+        if TOC_LINE_RE.match(best.text.strip()):
+            continue
+        bi = blocks.index(best)
+        best_size = max(max(s.size for s in l.spans) if l.spans else l.size for l in best.lines)
+        title_text = best.text
+        merged_blocks = []
+        while bi + 1 < len(blocks):
+            nxt = blocks[bi + 1]
+            if nxt.page != first_page or not nxt.lines:
+                break
+            nsz = max(max(s.size for s in l.spans) if l.spans else l.size for l in nxt.lines)
+            if abs(nsz - best_size) > 2.0:
+                break
+            tt = title_text.rstrip()
+            if tt.endswith("-"):
+                title_text = re.sub(r"-\s*$", "", title_text) + nxt.text
+            else:
+                title_text = tt + " " + nxt.text
+            merged_blocks.append(nxt)
+            bi += 1
+        clean_title = re.sub(r"\s+", " ", title_text).strip()
+        if is_bad_title and is_bad_title(clean_title):
+            continue
+        for mb in merged_blocks:
+            best.lines += mb.lines
+            blocks.remove(mb)
+        best.synthetic_text = clean_title
+        if best.kind == "para":
+            best.kind, best.level, best.marker = "heading", 1, None
+        return clean_title
+    return None
 
 
 def demote_pseudo_code(blocks: list[Block]) -> list[Block]:

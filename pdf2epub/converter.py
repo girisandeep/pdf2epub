@@ -94,7 +94,10 @@ def parse_pages(spec: Optional[str], n: int) -> list[int]:
 _BAD_TITLE = re.compile(
     r"^(untitled|microsoft word|\.?pdf|slide \d+|document\d*|journal\s+name|paper\s+title|\s*)$"
     r"|\.(docx?|pdf|indd|tex|dvi|pptx?)$|^[\w]+(_[\w]+){2,}$"
-    r"|^\d+[\.\)]\s",  # section-numbered headings like "1. Introduction"
+    r"|^\d[\d.]*[\.\)]\s"  # section-numbered headings like "1. Introduction", "1.1. Foo"
+    r"|^\d[\d.]*\s+(?-i:[A-Z])"  # bare-numbered headings like "1 Results", "2.3.1 Methods"
+    r"|^arxiv:\d"  # arXiv identifiers
+    r"|^(abstract|references|bibliography|acknowledgm|contents|index|appendix|introduction)s?$",
     re.I)
 
 _TABLE_CONTINUATION_RE = re.compile(
@@ -682,7 +685,7 @@ def convert(src: str, dst: Optional[str] = None, options: Optional[ConversionOpt
         except Exception:
             toc = []
     blocks = A.classify_headings(blocks, toc, stats, counters)
-    detected_title = A.detect_title(blocks, stats)
+    detected_title = A.detect_title(blocks, stats, is_bad_title=lambda t: bool(_BAD_TITLE.search(t)))
     blocks = A.detect_index(blocks)
     blocks = A.detect_separators(blocks)
     blocks = A.demote_pseudo_code(blocks)
@@ -713,11 +716,32 @@ def convert(src: str, dst: Optional[str] = None, options: Optional[ConversionOpt
     if not title and detected_title:
         title = _clean_title(detected_title)
     if not title:
-        h = next((b for b in blocks if b.kind == "heading" and b.page == blocks[0].page), None)
-        if h is None:
-            h = next((b for b in blocks if b.kind == "heading"), None)
         ctx0 = RenderCtx(stats)
-        title = _clean_title(_heading_plain(h, ctx0)) if h is not None else None
+        first_page = blocks[0].page if blocks else -1
+        for b in blocks:
+            if b.kind == "heading" and b.page == first_page:
+                cand = _clean_title(_heading_plain(b, ctx0))
+                if cand:
+                    title = cand
+                    break
+    if not title:
+        ctx0 = RenderCtx(stats)
+        for b in blocks:
+            if b.kind == "heading":
+                cand = _clean_title(_heading_plain(b, ctx0))
+                if cand:
+                    title = cand
+                    break
+    if not title and blocks:
+        first_page = blocks[0].page
+        for b in blocks[:10]:
+            if b.page != first_page:
+                break
+            if b.kind == "para" and 10 < len(b.text.strip()) < 150 and len(b.lines) <= 3:
+                cand = _clean_title(b.text.strip())
+                if cand and not cand[0].isdigit():
+                    title = cand
+                    break
     title = title or os.path.splitext(os.path.basename(src))[0]
     sample = " ".join(b.text for b in blocks[:200] if b.kind == "para")
     lang = opts.language

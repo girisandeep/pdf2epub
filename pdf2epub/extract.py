@@ -587,7 +587,7 @@ def _vector_figures(page: pymupdf.Page, lines: list[Line], tables: list[TableIte
 
 
 # ------------------------------------------------------------------ display equations
-_MATH_FONT = re.compile(r"CMMI|CMSY|CMEX|CMBSY|CMMIB|MSAM|MSBM|Symbol|STIX|Math|Cambria|Euler|MTMI|MTSY|"
+_MATH_FONT = re.compile(r"CMMI|CMSY|CMEX|CMBSY|CMMIB|MSAM|MSBM|Symbol|Math|Euler|MTMI|MTSY|"
                         r"MT-?Extra|MTEX|RMTMI|Mathematica|CMR\d+-?Math", re.I)
 _MATH_CHARS = set("∑∏∫∮√∂∇≤≥≠≈≡∈∉⊂⊆⊃⊇∪∩∀∃±×÷∞→←↔⇒⇐⇔∝∼≪≫⊗⊕∘′∗⋅·|‖⟨⟩ˆ˜¯")
 _RELATION = set("=≤≥≈≡<>∈⊂⊆→⇒∝≠")
