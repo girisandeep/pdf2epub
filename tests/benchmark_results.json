@@ -117,8 +117,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 212.8,
-      "secs": 2.0
+      "file_size_kb": 84.8,
+      "secs": 2.3
     }
   },
   "attention": {
@@ -210,7 +210,7 @@
         "page_numbers": true
       },
       "file_size_kb": 1055.2,
-      "secs": 2.3
+      "secs": 2.4
     },
     "calibre": {
       "recall": 0.9818,
@@ -239,8 +239,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 207.6,
-      "secs": 2.2
+      "file_size_kb": 210.2,
+      "secs": 2.1
     }
   },
   "bayesopt": {
@@ -361,7 +361,7 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 683.1,
+      "file_size_kb": 670.2,
       "secs": 2.5
     }
   },
@@ -483,7 +483,7 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 82.7,
+      "file_size_kb": 85.1,
       "secs": 1.5
     }
   },
@@ -605,8 +605,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 7294.6,
-      "secs": 2.9
+      "file_size_kb": 7307.8,
+      "secs": 2.8
     }
   },
   "ddpm": {
@@ -849,8 +849,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 6680.6,
-      "secs": 16.7
+      "file_size_kb": 6680.5,
+      "secs": 16.4
     }
   },
   "irs_pub": {
@@ -971,8 +971,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 913.7,
-      "secs": 1.9
+      "file_size_kb": 910.7,
+      "secs": 1.8
     }
   },
   "kalman": {
@@ -1063,7 +1063,7 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 81.4,
+      "file_size_kb": 81.3,
       "secs": 0.5
     },
     "calibre": {
@@ -1093,7 +1093,7 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 201.6,
+      "file_size_kb": 82.7,
       "secs": 1.1
     }
   },
@@ -1185,8 +1185,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 476.3,
-      "secs": 16.4
+      "file_size_kb": 476.2,
+      "secs": 17.3
     },
     "calibre": {
       "recall": 0.9642,
@@ -1215,7 +1215,7 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 73.0,
+      "file_size_kb": 178.4,
       "secs": 1.9
     }
   },
@@ -1308,7 +1308,7 @@
         "page_numbers": true
       },
       "file_size_kb": 817.7,
-      "secs": 5.3
+      "secs": 5.5
     },
     "calibre": {
       "recall": 0.9679,
@@ -1337,7 +1337,7 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 77.2,
+      "file_size_kb": 81.3,
       "secs": 2.0
     }
   },
@@ -1415,7 +1415,7 @@
       "footnotes": 4,
       "paras": 91,
       "frag_pct": 2.2,
-      "mathjunk": 0,
+      "mathjunk": 1,
       "dup": 0,
       "has_toc": true,
       "has_page_list": true,
@@ -1429,7 +1429,7 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 453.8,
+      "file_size_kb": 453.9,
       "secs": 2.7
     },
     "calibre": {
@@ -1460,7 +1460,7 @@
         "page_numbers": false
       },
       "file_size_kb": 188.5,
-      "secs": 2.2
+      "secs": 2.1
     }
   },
   "multilingual": {
@@ -1581,8 +1581,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 154.5,
-      "secs": 2.4
+      "file_size_kb": 136.4,
+      "secs": 0.7
     }
   },
   "nist_ai": {
@@ -1703,8 +1703,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 1836.6,
-      "secs": 12.8
+      "file_size_kb": 1829.1,
+      "secs": 4.8
     }
   },
   "nist_identity": {
@@ -1795,7 +1795,7 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 1006.6,
+      "file_size_kb": 1006.5,
       "secs": 6.6
     },
     "calibre": {
@@ -1825,8 +1825,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 427.3,
-      "secs": 15.4
+      "file_size_kb": 436.1,
+      "secs": 4.7
     }
   },
   "nlp_tables": {
@@ -1895,8 +1895,8 @@
       "precision": 0.9989,
       "valid": true,
       "valid_errors": 0,
-      "chapters": 1,
-      "headings": 44,
+      "chapters": 8,
+      "headings": 43,
       "tables": 3,
       "images": 9,
       "lists": 1,
@@ -1917,7 +1917,7 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 622.6,
+      "file_size_kb": 629.4,
       "secs": 4.7
     },
     "calibre": {
@@ -1947,8 +1947,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 184.1,
-      "secs": 15.3
+      "file_size_kb": 188.6,
+      "secs": 1.7
     }
   },
   "resnet": {
@@ -2069,8 +2069,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 38.0,
-      "secs": 2.1
+      "file_size_kb": 40.3,
+      "secs": 1.6
     }
   },
   "robotics": {
@@ -2162,7 +2162,7 @@
         "page_numbers": true
       },
       "file_size_kb": 696.7,
-      "secs": 2.8
+      "secs": 2.9
     },
     "calibre": {
       "recall": 0.9685,
@@ -2191,8 +2191,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 45.2,
-      "secs": 2.0
+      "file_size_kb": 57.7,
+      "secs": 1.5
     }
   },
   "scotus_opinion": {
@@ -2313,7 +2313,7 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 184.2,
+      "file_size_kb": 188.2,
       "secs": 1.8
     }
   },
@@ -2435,7 +2435,7 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 179.4,
+      "file_size_kb": 177.7,
       "secs": 3.0
     }
   },
@@ -2528,7 +2528,7 @@
         "page_numbers": true
       },
       "file_size_kb": 3344.3,
-      "secs": 29.6
+      "secs": 29.8
     },
     "calibre": {
       "recall": 0.988,
@@ -2557,8 +2557,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 3465.8,
-      "secs": 14.0
+      "file_size_kb": 3466.0,
+      "secs": 9.7
     }
   },
   "thinkpython": {
@@ -2679,8 +2679,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 226.4,
-      "secs": 4.0
+      "file_size_kb": 352.1,
+      "secs": 3.6
     }
   },
   "us_constitution": {
@@ -2772,7 +2772,7 @@
         "page_numbers": true
       },
       "file_size_kb": 154.3,
-      "secs": 10.4
+      "secs": 10.2
     },
     "calibre": {
       "recall": 0.9307,
@@ -2801,8 +2801,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 166.1,
-      "secs": 2.0
+      "file_size_kb": 283.3,
+      "secs": 2.1
     }
   },
   "vae": {
@@ -2924,7 +2924,7 @@
         "page_numbers": false
       },
       "file_size_kb": 2954.9,
-      "secs": 8.4
+      "secs": 6.8
     }
   },
   "wiki_de": {
@@ -3045,8 +3045,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 327.7,
-      "secs": 1.2
+      "file_size_kb": 433.0,
+      "secs": 1.1
     }
   },
   "wiki_en": {
@@ -3138,7 +3138,7 @@
         "page_numbers": true
       },
       "file_size_kb": 472.1,
-      "secs": 5.3
+      "secs": 5.4
     },
     "calibre": {
       "recall": 0.999,
@@ -3167,8 +3167,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 606.9,
-      "secs": 2.2
+      "file_size_kb": 501.1,
+      "secs": 1.7
     }
   },
   "arxiv_econ": {
@@ -3200,7 +3200,7 @@
         "page_numbers": true
       },
       "file_size_kb": 7600.0,
-      "secs": 5.1
+      "secs": 5.2
     },
     "calibre": {
       "recall": 0.9793,
@@ -3229,7 +3229,7 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 5414.5,
+      "file_size_kb": 5416.7,
       "secs": 12.1
     }
   },
@@ -3291,7 +3291,7 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 11120.2,
+      "file_size_kb": 11236.2,
       "secs": 2.6
     }
   },
@@ -3307,7 +3307,7 @@
       "images": 326,
       "lists": 2,
       "footnotes": 2,
-      "paras": 131,
+      "paras": 130,
       "frag_pct": 0.0,
       "mathjunk": 0,
       "dup": 0,
@@ -3323,8 +3323,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 6056.7,
-      "secs": 3.8
+      "file_size_kb": 6056.8,
+      "secs": 3.9
     },
     "calibre": {
       "recall": 0.967,
@@ -3353,8 +3353,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 54528.2,
-      "secs": 6.6
+      "file_size_kb": 54529.3,
+      "secs": 6.8
     }
   },
   "economics": {
@@ -3415,7 +3415,7 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 356.1,
+      "file_size_kb": 354.3,
       "secs": 1.4
     }
   },
@@ -3477,7 +3477,7 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 115.9,
+      "file_size_kb": 237.6,
       "secs": 1.6
     }
   },
@@ -3539,8 +3539,8 @@
         "accessibility": false,
         "page_numbers": false
       },
-      "file_size_kb": 83.4,
-      "secs": 18.7
+      "file_size_kb": 68.8,
+      "secs": 1.7
     }
   }
 }
