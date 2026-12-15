@@ -274,6 +274,16 @@ def _authors_from_table(blocks: list[Block], title_idx: int, end_idx: int) -> li
 _ABSTRACT_HEAD = re.compile(r"^abstract\s*$", re.I)
 
 
+_CITE_NOISE = re.compile(r"\[(?:\d+(?:[,;]\s*\d+)*|note\s*\d+)\]")
+
+
+def _clean_description(text: str) -> str:
+    text = _CITE_NOISE.sub("", text)
+    text = text.replace("\xa0", " ")
+    text = re.sub(r"\s{2,}", " ", text).strip()
+    return text
+
+
 def _extract_abstract(blocks: list[Block]) -> Optional[str]:
     """Extract the abstract text from the first page of an academic document."""
     for i, b in enumerate(blocks):
@@ -286,7 +296,7 @@ def _extract_abstract(blocks: list[Block]) -> Optional[str]:
                 if nb.kind == "para":
                     parts.append(nb.text.strip())
             if parts:
-                abstract = dehyphenate_text(" ".join(parts))
+                abstract = _clean_description(dehyphenate_text(" ".join(parts)))
                 if len(abstract) > 2000:
                     abstract = abstract[:1997] + "..."
                 return abstract
@@ -295,10 +305,30 @@ def _extract_abstract(blocks: list[Block]) -> Optional[str]:
             t = b.text.strip()
             m = re.match(r"^abstract[\s.:—–-]+", t, re.I)
             if m:
-                abstract = dehyphenate_text(t[m.end():].strip())
+                abstract = _clean_description(dehyphenate_text(t[m.end():].strip()))
                 if len(abstract) > 2000:
                     abstract = abstract[:1997] + "..."
                 return abstract if len(abstract) >= 40 else None
+    # Fallback: use the first substantial body paragraph as a description
+    past_first_heading = False
+    for b in blocks:
+        if b.kind == "heading":
+            past_first_heading = True
+            continue
+        if not past_first_heading or b.kind != "para":
+            continue
+        t = b.text.strip()
+        if len(t) < 80:
+            continue
+        tl = t.lower()
+        if any(s in tl for s in ("permission is granted", "copyright", "licensed under",
+                                 "all rights reserved", "creative commons",
+                                 "source code", "latex source", "typeset")):
+            continue
+        desc = _clean_description(dehyphenate_text(t))
+        if len(desc) > 300:
+            desc = desc[:297] + "..."
+        return desc
     return None
 
 

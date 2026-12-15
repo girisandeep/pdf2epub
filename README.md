@@ -129,7 +129,7 @@ Pandoc cannot read PDF files. All metrics use the same evaluator (`tests/benchma
 | **Avg Fragment %** (stray short lines) | **0.5%** | 18.6% |
 | **TOC Navigation** | **15/15** | 0/15 |
 | **Page-list Navigation** | **15/15** | 0/15 |
-| **Avg Metadata Fields** (of 7) | **6.5** | 2.0 |
+| **Avg Metadata Fields** (of 7) | **6.8** | 2.0 |
 
 Equation text is preserved as searchable hidden spans alongside equation images, so equations
 are findable via text search even without MathML. Calibre's output treats every PDF line as a
