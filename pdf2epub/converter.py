@@ -95,9 +95,10 @@ _BAD_TITLE = re.compile(r"^(untitled|microsoft word|\.?pdf|slide \d+|document\d*
 
 
 _INSTITUTION_RE = re.compile(
-    r"university|universiteit|college|institute|institute|department|laboratory|"
-    r"school|research|group|center|centre|press|foundation|"
-    r"microsoft|google|facebook|meta ai|openai|deepmind|amazon|ibm|"
+    r"university|universiteit|universit[àé]|college|institute|department|laboratory|"
+    r"school|research|group|center|centre|press|foundation|faculty|"
+    r"microsoft|google|facebook|meta ai|openai|deepmind|amazon|ibm|nvidia|"
+    r"\bUC\b|\bMIT\b|\bCMU\b|\bETH\b|\bEPFL\b|\bINRIA\b|\bCNRS\b|"
     r"@|\.edu|\.com|\.org", re.I)
 
 _AUTHOR_JUNK = re.compile(r"[∗†‡§¶\d,]+$")
@@ -194,6 +195,7 @@ def _extract_authors(blocks: list[Block], body_size: float) -> Optional[str]:
 
     def _is_name(s: str) -> str | None:
         name = _AUTHOR_JUNK.sub("", s).strip().rstrip(",").strip()
+        name = re.sub(r"^(?:By|Written\s+by)\s+", "", name)
         words = name.split()
         if len(words) < 2 or len(words) > 5:
             return None
