@@ -126,6 +126,11 @@ def line_segments(lines: list[Line], ctx: RenderCtx, strip_bold: bool = False) -
             if last.endswith(("https:", "http:")) and nxt.startswith("//"):
                 segs.append(("\x00", ("nospace",)))
                 continue
+            last_span = next((s for s in reversed(ln.spans) if s.text.strip()), None)
+            first_span = next((s for s in lines[li + 1].spans if s.text.strip()), None)
+            if (last_span and first_span and last_span.href and last_span.href == first_span.href):
+                segs.append(("\x00", ("nospace",)))
+                continue
             segs.append((" ", (False, False, False, False, False, None)))
     # apply the "no space" markers
     out: list[Seg] = []
@@ -158,6 +163,22 @@ def _wrap(text: str, st: tuple) -> str:
 def _linkify(escaped: str) -> str:
     escaped = URL_RE.sub(lambda m: f'<a href="{"http://" if m.group(1).startswith("www.") else ""}{m.group(1)}">{m.group(1)}</a>', escaped)
     return MAIL_RE.sub(lambda m: f'<a href="mailto:{m.group(1)}">{m.group(1)}</a>', escaped)
+
+
+_ADJ_LINK_RE = re.compile(
+    r'(<a\s+href=(["\'])([^"\']+)\2[^>]*>)'
+    r'((?:(?!</a>).)*)'
+    r'</a>(\s*)<a\s+href=\2\3\2[^>]*>',
+    re.DOTALL,
+)
+
+
+def _merge_adj_links(html: str) -> str:
+    prev = None
+    while html != prev:
+        prev = html
+        html = _ADJ_LINK_RE.sub(r'\1\4\5', html)
+    return html
 
 
 def _xref_key(kind: str, number: str) -> str:
@@ -382,6 +403,7 @@ def inline_html(lines: list[Line], ctx: RenderCtx, *, strip_bold=False, footnote
     s = "".join(out)
     s = s.replace("�", "")
     s = re.sub(r"[ \t]+", " ", s).strip()
+    s = _merge_adj_links(s)
     for tag in ("em", "strong", "code", "sub", "sup"):
         s = re.sub(rf"</{tag}>(\s*)<{tag}>", r"\1", s)
     s = re.sub(r"<(em|strong|code|sub|sup)>\s*</\1>", "", s)
@@ -425,7 +447,7 @@ def render_code(b: Block) -> str:
     for blanks, raw in rows:
         out.extend([""] * blanks)
         out.append(raw[common:])
-    return "<pre><code>" + _linkify(escape("\n".join(out))) + "</code></pre>"
+    return "<pre><code>" + _linkify(escape("\n".join(out))).replace("�", "") + "</code></pre>"
 
 
 def render_algorithm(b: Block) -> str:
@@ -454,7 +476,7 @@ def render_algorithm(b: Block) -> str:
     for blanks, raw in rows:
         out.extend([""] * blanks)
         out.append(raw[common:])
-    return '<div class="algorithm"><pre>' + escape("\n".join(out)) + "</pre></div>"
+    return '<div class="algorithm"><pre>' + escape("\n".join(out)).replace("�", "") + "</pre></div>"
 
 
 def _fn_aside(fn: FootnoteDef, ctx: RenderCtx) -> str:
@@ -688,7 +710,9 @@ def _render_structured_table(b: Block, ctx: RenderCtx) -> str:
             if c["c1"] - c["c0"] > 1: attrs += f' colspan="{c["c1"] - c["c0"]}"'
             if head: attrs += ' scope="col"' if (r < head_rows or c.get("head")) else ' scope="row"'
             elif numeric(c["text"]): attrs += ' class="num"'
-            cells.append(f"<{tag}{attrs}>{escape(re.sub(r'  +', ' ', c['text'].replace(chr(0xfffd), '')).strip())}</{tag}>")
+            cell_html = escape(re.sub(r'  +', ' ', c['text'].replace(chr(0xfffd), '')).strip())
+            cell_html = _linkify(cell_html)
+            cells.append(f"<{tag}{attrs}>{cell_html}</{tag}>")
             col += max(c["c1"] - c["c0"], 1)
         out.append("<tr>" + "".join(cells) + "</tr>")
         if r == head_rows - 1 and head_rows:
@@ -720,6 +744,7 @@ def _render_table(b: Block, ctx: RenderCtx) -> str:
             elif numeric(c):
                 attrs = ' class="num"'
             cell_html = escape(re.sub(r"  +", " ", c.replace("�", "")).strip())
+            cell_html = _linkify(cell_html)
             if ctx.xref_targets and not numeric(c):
                 cell_html = _insert_xrefs(cell_html, ctx)
             cells.append(f"<{tag}{attrs}>{cell_html}</{tag}>")
