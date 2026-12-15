@@ -48,6 +48,11 @@ _CITE_SINGLE_RE = re.compile(
     r"(?:\s+(?:et\s+al\.|and|&)\s*,?\s*(?:[A-Z][\wÀ-ɏ'-]+)?)?"
     r",?\s*((?:19|20)\d{2}[a-z]?)\s*$"
 )
+_CITE_TEXTUAL_RE = re.compile(
+    r"([A-Z][\wÀ-ɏ'-]+)"
+    r"(?:\s+(?:et\s+al\.?|and|&)\s+(?:[A-Z][\wÀ-ɏ'-]+\s*)?)?"
+    r"\s*\(((?:19|20)\d{2}[a-z]?)\)"
+)
 
 
 @dataclass
@@ -301,6 +306,14 @@ def _insert_xrefs(html: str, ctx: RenderCtx) -> str:
                     parts_out.append(part)
             if any_linked:
                 candidates.append((m.start(), m.end(), "(" + "; ".join(parts_out) + ")"))
+        for m in _CITE_TEXTUAL_RE.finditer(text):
+            lastname = m.group(1).lower()
+            year = m.group(2)
+            tgt = ctx.xref_targets.get(f"cite {lastname}{year}")
+            if tgt:
+                file, anchor = tgt
+                href = f"#{anchor}" if file == ctx.current_file else f"{file}#{anchor}"
+                candidates.append((m.start(), m.end(), f'<a href="{href}">{m.group()}</a>'))
         candidates.sort(key=lambda c: (c[0], -c[1]))
         result = []
         last_end = 0

@@ -1817,7 +1817,11 @@ def _bib_author_key(text: str) -> str:
         before = t[:comma].split()
     else:
         end = ym.start() if ym else len(t)
-        before = t[:end].split()
+        chunk = t[:end]
+        and_pos = re.search(r"\band\b|&", chunk)
+        if and_pos:
+            chunk = chunk[:and_pos.start()]
+        before = chunk.split()
     name = before[-1].rstrip(".,;:").lower() if before else "ref"
     if len(before) == 1:
         name = before[0].rstrip(".,;:").lower()
