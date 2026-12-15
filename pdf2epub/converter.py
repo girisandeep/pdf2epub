@@ -284,6 +284,10 @@ def _clean_description(text: str) -> str:
     text = text.replace("\xa0", " ")
     text = re.sub(r"\s+([.,:;?!])", r"\1", text)
     text = re.sub(r"\s{2,}", " ", text).strip()
+    # Normalize decorative all-caps opening (e.g. "THE recent..." → "The recent...")
+    m = re.match(r"^([A-Z]{2,4})\s+([a-z])", text)
+    if m:
+        text = m.group(1).capitalize() + text[m.end(1):]
     return text
 
 
