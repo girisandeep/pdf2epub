@@ -91,7 +91,11 @@ def parse_pages(spec: Optional[str], n: int) -> list[int]:
     return sorted({p for p in out if 0 <= p < n})
 
 
-_BAD_TITLE = re.compile(r"^(untitled|microsoft word|\.?pdf|slide \d+|document\d*|\s*)$|\.(docx?|pdf|indd|tex|dvi|pptx?)$|^[\w]+(_[\w]+){2,}$", re.I)
+_BAD_TITLE = re.compile(
+    r"^(untitled|microsoft word|\.?pdf|slide \d+|document\d*|journal\s+name|paper\s+title|\s*)$"
+    r"|\.(docx?|pdf|indd|tex|dvi|pptx?)$|^[\w]+(_[\w]+){2,}$"
+    r"|^\d+[\.\)]\s",  # section-numbered headings like "1. Introduction"
+    re.I)
 
 _TABLE_CONTINUATION_RE = re.compile(
     r"^(?:(?:continued\s+(?:on|from)\s+(?:next|previous|the\s+next|the\s+previous)\s+page"
@@ -707,13 +711,13 @@ def convert(src: str, dst: Optional[str] = None, options: Optional[ConversionOpt
 
     # ---- 6. metadata fallbacks -------------------------------------------------
     if not title and detected_title:
-        title = detected_title
+        title = _clean_title(detected_title)
     if not title:
         h = next((b for b in blocks if b.kind == "heading" and b.page == blocks[0].page), None)
         if h is None:
             h = next((b for b in blocks if b.kind == "heading"), None)
         ctx0 = RenderCtx(stats)
-        title = _heading_plain(h, ctx0) if h is not None else None
+        title = _clean_title(_heading_plain(h, ctx0)) if h is not None else None
     title = title or os.path.splitext(os.path.basename(src))[0]
     sample = " ".join(b.text for b in blocks[:200] if b.kind == "para")
     lang = opts.language
