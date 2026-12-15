@@ -172,6 +172,49 @@ def _parse_pdf_date(s: str) -> Optional[str]:
     return f"{y}-{mo}-{d}"
 
 
+_MONTHS = {"january": "01", "february": "02", "march": "03", "april": "04",
+           "may": "05", "june": "06", "july": "07", "august": "08",
+           "september": "09", "october": "10", "november": "11", "december": "12",
+           "jan": "01", "feb": "02", "mar": "03", "apr": "04",
+           "jun": "06", "jul": "07", "aug": "08", "sep": "09",
+           "oct": "10", "nov": "11", "dec": "12"}
+
+_DATE_TEXT_RE = re.compile(
+    r"(?:(?:dated|revised|published|accepted|received|submitted)[:\s]*)?"
+    r"(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|"
+    r"jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|"
+    r"nov(?:ember)?|dec(?:ember)?)\s+(\d{4})"
+    r"|"
+    r"(?:(?:dated|revised|published|accepted|received|submitted)[:\s]*)?"
+    r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|"
+    r"jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|"
+    r"nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2}),?\s+(\d{4})",
+    re.I)
+
+
+def _extract_text_date(blocks: list[Block]) -> Optional[str]:
+    """Extract a date from the first page text."""
+    if not blocks:
+        return None
+    first_page = blocks[0].page
+    for b in blocks:
+        if b.page != first_page:
+            break
+        if not b.lines:
+            continue
+        t = b.text.strip()
+        m = _DATE_TEXT_RE.search(t)
+        if m:
+            if m.group(1):
+                d, mo_s, y = m.group(1), m.group(2).lower(), m.group(3)
+            else:
+                mo_s, d, y = m.group(4).lower(), m.group(5), m.group(6)
+            mo = _MONTHS.get(mo_s)
+            if mo and 1900 <= int(y) <= 2100:
+                return f"{y}-{mo}-{int(d):02d}"
+    return None
+
+
 _GENERIC_AUTHOR = {"anonymous", "unknown", "none", "author", "user", "owner",
                     "unspecified", "default", "admin", "administrator"}
 
@@ -757,6 +800,8 @@ def convert(src: str, dst: Optional[str] = None, options: Optional[ConversionOpt
         author = _extract_authors(blocks, stats.body_size)
     if not description:
         description = _extract_abstract(blocks)
+    if not date:
+        date = _extract_text_date(blocks)
     blocks = A.detect_index(blocks)
     blocks = A.detect_separators(blocks)
     blocks = A.demote_pseudo_code(blocks)
