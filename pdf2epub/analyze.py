@@ -989,6 +989,18 @@ def merge_continuations(blocks: list[Block], c: Counters) -> list[Block]:
             out[-1].full_last = b.full_last
             c.merged_paragraphs += 1
             continue
+        if b.kind == "code" and out and out[-1].kind == "para" \
+                and len(b.lines) == 1:
+            pt = out[-1].text.rstrip()
+            bt = b.text.strip()
+            last_word = pt.rsplit(None, 1)[-1] if pt else ""
+            if ("://" in last_word and " " not in bt.rstrip(".")) \
+                    or (not pt.endswith(TERMINAL) and len(bt) < 40
+                        and len(pt) > 15 and not bt.startswith((">>>", "$ ", "#!"))):
+                out[-1].lines += b.lines
+                out[-1].full_last = b.full_last
+                c.merged_paragraphs += 1
+                continue
         if b.kind == "code" and out and out[-1].kind == "code" \
                 and b.page != out[-1].page:
             out[-1].lines += b.lines

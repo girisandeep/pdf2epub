@@ -93,6 +93,17 @@ def parse_pages(spec: Optional[str], n: int) -> list[int]:
 
 _BAD_TITLE = re.compile(r"^(untitled|microsoft word|\.?pdf|slide \d+|document\d*|\s*)$|\.(docx?|pdf|indd|tex|dvi|pptx?)$|^[\w]+(_[\w]+){2,}$", re.I)
 
+_TABLE_CONTINUATION_RE = re.compile(
+    r"^(?:(?:continued\s+(?:on|from)\s+(?:next|previous|the\s+next|the\s+previous)\s+page"
+    r"|table\s+\S+\s*[\.\-–—]\s*continued)\s*)+$", re.I)
+
+
+def _is_table_continuation(b) -> bool:
+    if b.kind != "para":
+        return False
+    t = b.text.strip()
+    return bool(t and len(t) < 80 and _TABLE_CONTINUATION_RE.match(t))
+
 
 _INSTITUTION_RE = re.compile(
     r"university|universiteit|universit[àé]|college|institute|department|laboratory|"
@@ -692,6 +703,7 @@ def convert(src: str, dst: Optional[str] = None, options: Optional[ConversionOpt
         b.kind == "para" and len(b.text.strip()) <= 3
         and b.lines and max(l.size for l in b.lines) <= stats.body_size * 0.9
     )]
+    blocks = [b for b in blocks if not _is_table_continuation(b)]
 
     # ---- 6. metadata fallbacks -------------------------------------------------
     if not title and detected_title:

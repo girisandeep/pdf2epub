@@ -88,7 +88,7 @@
         "page_numbers": true
       },
       "file_size_kb": 1396.0,
-      "secs": 3.4
+      "secs": 2.8
     },
     "calibre": {
       "recall": 0.89,
@@ -820,7 +820,7 @@
         "page_numbers": true
       },
       "file_size_kb": 6820.9,
-      "secs": 15.0
+      "secs": 14.9
     },
     "calibre": {
       "recall": 0.9935,
@@ -1185,8 +1185,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 476.2,
-      "secs": 16.6
+      "file_size_kb": 476.3,
+      "secs": 16.4
     },
     "calibre": {
       "recall": 0.9642,
@@ -1282,14 +1282,14 @@
     },
     "pdf2epub": {
       "recall": 0.9617,
-      "precision": 0.9836,
+      "precision": 0.9835,
       "valid": true,
       "valid_errors": 0,
       "chapters": 10,
       "headings": 61,
       "tables": 13,
       "images": 25,
-      "lists": 32,
+      "lists": 31,
       "footnotes": 2,
       "paras": 415,
       "frag_pct": 0.2,
@@ -1308,7 +1308,7 @@
         "page_numbers": true
       },
       "file_size_kb": 817.7,
-      "secs": 5.4
+      "secs": 5.3
     },
     "calibre": {
       "recall": 0.9679,
@@ -1430,7 +1430,7 @@
         "page_numbers": true
       },
       "file_size_kb": 453.8,
-      "secs": 2.8
+      "secs": 2.7
     },
     "calibre": {
       "recall": 0.9839,
@@ -1552,7 +1552,7 @@
         "page_numbers": true
       },
       "file_size_kb": 5.3,
-      "secs": 0.6
+      "secs": 0.1
     },
     "calibre": {
       "recall": 1.0,
@@ -1647,7 +1647,7 @@
       "secs": 51.4
     },
     "pdf2epub": {
-      "recall": 0.9678,
+      "recall": 0.966,
       "precision": 0.9935,
       "valid": true,
       "valid_errors": 0,
@@ -1657,8 +1657,8 @@
       "images": 6,
       "lists": 11,
       "footnotes": 0,
-      "paras": 250,
-      "frag_pct": 3.2,
+      "paras": 245,
+      "frag_pct": 2.0,
       "mathjunk": 0,
       "dup": 0,
       "has_toc": true,
@@ -1673,8 +1673,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 845.9,
-      "secs": 14.1
+      "file_size_kb": 845.8,
+      "secs": 5.4
     },
     "calibre": {
       "recall": 0.9721,
@@ -1796,7 +1796,7 @@
         "page_numbers": true
       },
       "file_size_kb": 1006.6,
-      "secs": 22.0
+      "secs": 6.6
     },
     "calibre": {
       "recall": 0.9433,
@@ -1917,8 +1917,8 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 622.5,
-      "secs": 15.8
+      "file_size_kb": 622.6,
+      "secs": 4.7
     },
     "calibre": {
       "recall": 0.9772,
@@ -2040,7 +2040,7 @@
         "page_numbers": true
       },
       "file_size_kb": 316.2,
-      "secs": 4.6
+      "secs": 3.1
     },
     "calibre": {
       "recall": 0.9925,
@@ -2162,7 +2162,7 @@
         "page_numbers": true
       },
       "file_size_kb": 696.7,
-      "secs": 4.2
+      "secs": 2.8
     },
     "calibre": {
       "recall": 0.9685,
@@ -2284,7 +2284,7 @@
         "page_numbers": true
       },
       "file_size_kb": 119.2,
-      "secs": 9.4
+      "secs": 8.0
     },
     "calibre": {
       "recall": 0.9374,
@@ -2406,7 +2406,7 @@
         "page_numbers": true
       },
       "file_size_kb": 2120.4,
-      "secs": 7.1
+      "secs": 6.8
     },
     "calibre": {
       "recall": 0.9491,
@@ -2528,7 +2528,7 @@
         "page_numbers": true
       },
       "file_size_kb": 3344.3,
-      "secs": 29.9
+      "secs": 29.6
     },
     "calibre": {
       "recall": 0.988,
@@ -2633,8 +2633,8 @@
       "images": 32,
       "lists": 66,
       "footnotes": 2,
-      "paras": 3859,
-      "frag_pct": 0.6,
+      "paras": 3856,
+      "frag_pct": 0.5,
       "mathjunk": 1,
       "dup": 0,
       "has_toc": true,
@@ -2650,7 +2650,7 @@
         "page_numbers": true
       },
       "file_size_kb": 515.2,
-      "secs": 30.4
+      "secs": 18.9
     },
     "calibre": {
       "recall": 0.9864,
@@ -2772,7 +2772,7 @@
         "page_numbers": true
       },
       "file_size_kb": 154.3,
-      "secs": 14.9
+      "secs": 10.4
     },
     "calibre": {
       "recall": 0.9307,
@@ -2894,7 +2894,7 @@
         "page_numbers": true
       },
       "file_size_kb": 3882.9,
-      "secs": 3.2
+      "secs": 2.9
     },
     "calibre": {
       "recall": 0.9384,
@@ -3016,7 +3016,7 @@
         "page_numbers": true
       },
       "file_size_kb": 346.0,
-      "secs": 2.6
+      "secs": 2.1
     },
     "calibre": {
       "recall": 0.9964,
@@ -3138,7 +3138,7 @@
         "page_numbers": true
       },
       "file_size_kb": 472.1,
-      "secs": 7.6
+      "secs": 5.3
     },
     "calibre": {
       "recall": 0.999,
@@ -3246,7 +3246,7 @@
       "lists": 15,
       "footnotes": 6,
       "paras": 279,
-      "frag_pct": 1.8,
+      "frag_pct": 1.4,
       "mathjunk": 0,
       "dup": 0,
       "has_toc": true,
@@ -3261,7 +3261,7 @@
         "accessibility": true,
         "page_numbers": true
       },
-      "file_size_kb": 11036.6,
+      "file_size_kb": 11036.7,
       "secs": 4.7
     },
     "calibre": {
@@ -3324,7 +3324,7 @@
         "page_numbers": true
       },
       "file_size_kb": 6056.7,
-      "secs": 3.9
+      "secs": 3.8
     },
     "calibre": {
       "recall": 0.967,
@@ -3510,7 +3510,7 @@
         "page_numbers": true
       },
       "file_size_kb": 2390.7,
-      "secs": 5.6
+      "secs": 1.6
     },
     "calibre": {
       "recall": 0.741,
