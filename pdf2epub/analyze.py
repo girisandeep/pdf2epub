@@ -378,7 +378,9 @@ def _deinterleave(blocks: list[Block]) -> list[Block]:
             out.append(b)
             continue
         for grp in (left_lines, right_lines):
-            nb = Block(b.kind, b.page, list(grp), region=b.region, y0=grp[0].y0)
+            lm = list_marker(grp[0].text) if grp else None
+            nb = Block(b.kind, b.page, list(grp), region=b.region, y0=grp[0].y0,
+                       marker=lm)
             out.append(nb)
     return out
 
@@ -1195,6 +1197,8 @@ def build_lists(blocks: list[Block], c: Counters) -> list[Block]:
                 valid = len(g) >= 2
                 if not valid:
                     for x in g:
+                        if kind == "bullet":
+                            _strip_marker(x)
                         x.marker = None
                     continue
                 c.lists += 1
