@@ -26,6 +26,7 @@ def pdfs(tmp_path_factory):
     make_pdfs.algorithm(str(d / "algorithm.pdf"))
     make_pdfs.multi_author(str(d / "multi_author.pdf"))
     make_pdfs.symbol_footnotes(str(d / "symbol_footnotes.pdf"))
+    make_pdfs.description_fallback(str(d / "description_fallback.pdf"))
     return d
 
 
@@ -387,3 +388,15 @@ def test_abstract_as_description(pdfs):
     desc = opf.xpath("//dc:description/text()", namespaces=OPF_NS)
     assert desc, "dc:description missing"
     assert "extraction of author names" in desc[0]
+
+
+def test_description_fallback(pdfs):
+    """When no abstract heading exists, the first substantial body paragraph becomes the description,
+    skipping copyright/license text."""
+    _, _, z = run(pdfs, "description_fallback")
+    OPF_NS = {"opf": "http://www.idpf.org/2007/opf", "dc": "http://purl.org/dc/elements/1.1/"}
+    opf = etree.fromstring(z.read("OEBPS/content.opf"))
+    desc = opf.xpath("//dc:description/text()", namespaces=OPF_NS)
+    assert desc, "dc:description missing — fallback should have used first body paragraph"
+    assert "document formatting" in desc[0], f"expected body paragraph, got: {desc[0][:80]}"
+    assert "permission" not in desc[0].lower(), "should have skipped copyright paragraph"

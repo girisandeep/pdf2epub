@@ -280,6 +280,7 @@ _CITE_NOISE = re.compile(r"\[(?:\d+(?:[,;]\s*\d+)*|note\s*\d+)\]")
 def _clean_description(text: str) -> str:
     text = _CITE_NOISE.sub("", text)
     text = text.replace("\xa0", " ")
+    text = re.sub(r"\s+([.,:;?!])", r"\1", text)
     text = re.sub(r"\s{2,}", " ", text).strip()
     return text
 

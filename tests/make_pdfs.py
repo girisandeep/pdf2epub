@@ -303,3 +303,25 @@ def multi_author(path: str) -> None:
     c.drawString(72, 560, "This paper describes the extraction of author names from academic PDF documents.")
     c.drawString(72, 545, LOREM)
     c.save()
+
+
+def description_fallback(path: str) -> None:
+    """PDF with no abstract heading — the first body paragraph after a heading should become the description."""
+    c = canvas.Canvas(path, pagesize=letter)
+    W, _ = letter
+    cx = W / 2
+    c.setFont("Helvetica-Bold", 18)
+    c.drawCentredString(cx, 700, "A Guide to Formatting Documents")
+    c.setFont("Times-Roman", 11)
+    c.drawCentredString(cx, 670, "Jane Doe")
+    c.setFont("Helvetica-Bold", 13)
+    c.drawString(72, 630, "1  Introduction")
+    c.setFont("Times-Roman", 11)
+    c.drawString(72, 610, "Permission is granted to copy and distribute this work under Creative Commons terms.")
+    c.drawString(72, 590, "This comprehensive guide explains the principles of document formatting for digital publication,")
+    c.drawString(72, 575, "covering typography, layout, and structure across a range of modern formats and devices.")
+    c.setFont("Helvetica-Bold", 13)
+    c.drawString(72, 545, "2  Background")
+    c.setFont("Times-Roman", 11)
+    c.drawString(72, 525, LOREM)
+    c.save()
