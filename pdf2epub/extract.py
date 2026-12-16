@@ -640,7 +640,9 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
 
     def mathy(l: Line) -> bool:
         share, words, rel, scripts = _math_profile(l)
-        if len(l.text.strip()) > 160 or l.width > 0.88 * text_w:
+        if len(l.text.strip()) > 160:
+            return False
+        if l.width > 0.88 * text_w and not (share >= 0.6 and words <= 2):
             return False                       # full-measure lines are prose with inline math
         ok_words = words <= 2 or (words <= 4 and share >= 0.35)
         narrow = l.width < max(0.5 * text_w, 150)
