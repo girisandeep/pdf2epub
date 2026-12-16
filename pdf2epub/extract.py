@@ -182,7 +182,7 @@ def _merge_row(a: Line, b: Line) -> Line:
             s = replace(s, text=" " + s.text)
         out.append(s)
     bb = (min(a.x0, b.x0), min(a.y0, b.y0), max(a.x1, b.x1), max(a.y1, b.y1))
-    return Line(bbox=bb, page=a.page, spans=out)
+    return Line(bbox=bb, page=a.page, spans=out, ocr=a.ocr or b.ocr)
 
 
 _MARKER_ONLY = re.compile(r"^\(?(\d{1,3}|[a-z]|[ivxlc]{1,5})[.)]$", re.I)

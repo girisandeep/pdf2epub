@@ -458,6 +458,30 @@ def _has_real_word(text: str) -> bool:
     return bool(re.search(r"[A-Za-z]{2,}", text))
 
 
+_EQ_TAIL = re.compile(r"\(\s*(?:[A-Z]\.?)?\s*\d{1,3}\s*\)\s*$")
+_MATH_WORDS = re.compile(
+    r"\b(?:nabla|integral|Sum|theta|epsilon|lambda|Gamma|sigma|alpha|beta|phi|psi|rho|eta|omega|mu|nu|delta|pi)\b",
+    re.I,
+)
+
+
+def _looks_like_equation(text: str) -> bool:
+    """Heuristic: text is OCR'd equation, not a heading."""
+    t = text.strip()
+    if _EQ_TAIL.search(t):
+        return True
+    ops = sum(1 for c in t if c in "=+|{}[]<>/^")
+    if ops >= 3:
+        return True
+    if _MATH_WORDS.findall(t) and ops >= 1:
+        return True
+    words = re.findall(r"[A-Za-z]{2,}", t)
+    tokens = t.split()
+    if tokens and len(words) / len(tokens) < 0.3:
+        return True
+    return False
+
+
 def _candidate(b: Block) -> bool:
     if b.kind != "para" or not b.lines or len(b.lines) > 4:
         return False
@@ -513,39 +537,49 @@ def _numbered_section_fallback(blocks: list[Block]) -> None:
 
     Fires when ≥3 paragraphs match "N Title" and use a different font family from
     the body text (e.g. Wikipedia PDFs that set headings in sans-serif while body is serif).
+    For OCR pages (no reliable font info), the numbered pattern alone is sufficient.
     """
     existing = sum(1 for b in blocks if b.kind == "heading")
     numbered_missed: list[Block] = []
     for b in blocks:
         if b.kind == "para" and _candidate(b) and NUMBERED_RE.match(b.text):
             t = b.text.strip()
+            m = NUMBERED_RE.match(t)
+            num = m.group(1) if m else ""
+            rest = t[m.end() - 1:].strip() if m else ""
+            if num.startswith("0"):
+                continue
+            if rest and not rest[0].isupper():
+                continue
             if len(t) <= 100 and not t.rstrip().endswith((".", "?", "!", ",", ";")) \
                     and len(t.split()) <= 14 and not CAPTION_RE.match(t):
                 numbered_missed.append(b)
     if len(numbered_missed) < 3:
         return
-    body_fonts = Counter()
-    for b in blocks:
-        if b.kind == "para" and not _candidate(b):
+    all_ocr = all(any(l.ocr for l in b.lines) for b in numbered_missed)
+    if not all_ocr:
+        body_fonts = Counter()
+        for b in blocks:
+            if b.kind == "para" and not _candidate(b):
+                for l in b.lines:
+                    for s in l.spans:
+                        if s.text.strip():
+                            body_fonts[s.font.split("-")[0]] += len(s.text)
+        body_font = body_fonts.most_common(1)[0][0] if body_fonts else ""
+        nm_fonts = Counter()
+        for b in numbered_missed:
             for l in b.lines:
                 for s in l.spans:
                     if s.text.strip():
-                        body_fonts[s.font.split("-")[0]] += len(s.text)
-    body_font = body_fonts.most_common(1)[0][0] if body_fonts else ""
-    nm_fonts = Counter()
-    for b in numbered_missed:
-        for l in b.lines:
-            for s in l.spans:
-                if s.text.strip():
-                    nm_fonts[s.font.split("-")[0]] += len(s.text)
-    nm_font = nm_fonts.most_common(1)[0][0] if nm_fonts else ""
-    diff_font = nm_font and body_font and nm_font != body_font
-    nm_keys = Counter(_bkey(b) for b in numbered_missed)
-    dominant_key = nm_keys.most_common(1)[0] if nm_keys else (None, 0)
-    body_key_count = sum(1 for b in blocks if b.kind == "para" and not _candidate(b) and _bkey(b) == dominant_key[0])
-    distinct_style = dominant_key[1] >= 3 and body_key_count <= 2
-    if not (diff_font or distinct_style):
-        return
+                        nm_fonts[s.font.split("-")[0]] += len(s.text)
+        nm_font = nm_fonts.most_common(1)[0][0] if nm_fonts else ""
+        diff_font = nm_font and body_font and nm_font != body_font
+        nm_keys = Counter(_bkey(b) for b in numbered_missed)
+        dominant_key = nm_keys.most_common(1)[0] if nm_keys else (None, 0)
+        body_key_count = sum(1 for b in blocks if b.kind == "para" and not _candidate(b) and _bkey(b) == dominant_key[0])
+        distinct_style = dominant_key[1] >= 3 and body_key_count <= 2
+        if not (diff_font or distinct_style):
+            return
     top = min((b.level for b in blocks if b.kind == "heading"), default=1) + 1 if existing else 2
     for b in numbered_missed:
         m = NUMBERED_RE.match(b.text)

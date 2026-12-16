@@ -175,9 +175,10 @@ def test_ml_section_header_label_makes_heading(pdfs, monkeypatch):
     from pdf2epub import ml
 
     page = pymupdf.open(str(pdfs / "hyphen.pdf"))[0]
-    last = page.search_for("A new paragraph starts here")[0]
+    hits = page.search_for("A new paragraph starts here")
+    last = hits[-1]
     regions = {0: [ml.Region("section_header", (60, last.y0 - 2, 540, last.y1 + 2), 0.95, 1),
-                   ml.Region("text", (60, 60, 540, last.y0 - 8), 0.95, 2)]}
+                   ml.Region("text", (60, 60, 540, last.y0 - 4), 0.95, 2)]}
 
     class Stub:
         def __init__(self, **kw):
