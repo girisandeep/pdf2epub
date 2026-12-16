@@ -131,7 +131,7 @@ def strip_running(pages: list[PageData], c: Counters, keep: bool = False) -> Non
     cnt: Counter = Counter()
     zones: dict[int, list[tuple[Line, tuple]]] = defaultdict(list)
     for p in pages:
-        top, bot = 0.12 * p.height, 0.88 * p.height
+        top, bot = 0.16 * p.height, 0.84 * p.height
         for l in p.lines:
             if l.y1 <= top or l.y0 >= bot:
                 nk = norm_key(l.text)
@@ -159,7 +159,7 @@ def strip_running(pages: list[PageData], c: Counters, keep: bool = False) -> Non
     if hot_ybins:
         for p in pages:
             drop = set()
-            top, bot = 0.12 * p.height, 0.88 * p.height
+            top, bot = 0.16 * p.height, 0.84 * p.height
             for l in p.lines:
                 if (l.y1 <= top or l.y0 >= bot) and round(l.y0 / 6) in hot_ybins \
                         and len(l.text.strip()) < 80:
@@ -428,7 +428,7 @@ def segment_page(items: list, page: int, st: DocStats) -> list[Block]:
                 lm = None
             kind = "code" if ln.mono else "algorithm" if ln.ml_label == "code" else "para"
             cur = Block(kind, page, [ln], region=ln.region, y0=ln.y0,
-                        marker=lm, indent=ln.x0)
+                        marker=lm, indent=ln.x0 - left)
             cur.indented_first = (ln.x0 - left) > 0.8 * ln.size
         else:
             cur.lines.append(ln)

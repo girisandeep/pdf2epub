@@ -121,8 +121,8 @@ uses the same evaluator (`tests/benchmark.py`).
 
 | Metric | pdf2epub | Calibre 9.19 | Docling 2.x | pymupdf4llm |
 |---|---|---|---|---|
-| **F1 Score** | **0.973** | 0.957 | 0.930 | 0.950 |
-| **Avg Recall** (text recovery) | 0.963 | 0.963 | 0.939 | 0.978 |
+| **F1 Score** | **0.972** | 0.957 | 0.930 | 0.950 |
+| **Avg Recall** (text recovery) | 0.962 | 0.963 | 0.939 | 0.978 |
 | **Avg Precision** (no junk text) | **0.984** | 0.952 | 0.935 | 0.924 |
 | **Valid EPUBs** | **32/32** | 0/32 | 0/26 | 25/26 |
 | **Headings detected** | **1 488** | 153 | 1 579 | 1 287 |
