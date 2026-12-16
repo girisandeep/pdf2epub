@@ -128,8 +128,8 @@ uses the same evaluator (`tests/benchmark.py`).
 | **Headings detected** | **1 488** | 153 | 1 579 | 1 287 |
 | **Tables detected** | **226** | 0 | 232 | 0 |
 | **Images extracted** | **1 980** | 1 769 | 0 | 0 |
-| **Avg Fragment %** (stray short lines) | **1.3%** | 18.8% | 7.4% | 22.8% |
-| **Avg Conversion Time** | 6.4 s | **3.5 s** | 49.0 s | 16.1 s |
+| **Avg Fragment %** (stray short lines) | **1.0%** | 18.8% | 7.4% | 22.8% |
+| **Avg Conversion Time** | 6.0 s | **3.5 s** | 49.0 s | 16.1 s |
 | **TOC Navigation** | **32/32** | 0/32 | 26/26 | 26/26 |
 | **Page-list Navigation** | **32/32** | 0/32 | 0/26 | 0/26 |
 | **Avg Metadata Fields** (of 7) | **6.8** | 2.2 | 2.0 | 2.0 |
