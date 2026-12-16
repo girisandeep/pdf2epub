@@ -592,6 +592,9 @@ _MATH_FONT = re.compile(r"CMMI|CMSY|CMEX|CMBSY|CMMIB|MSAM|MSBM|Symbol|Math|Euler
 _MATH_CHARS = set("∑∏∫∮√∂∇≤≥≠≈≡∈∉⊂⊆⊃⊇∪∩∀∃±×÷∞→←↔⇒⇐⇔∝∼≪≫⊗⊕∘′∗⋅·|‖⟨⟩ˆ˜¯")
 _RELATION = set("=≤≥≈≡<>∈⊂⊆→⇒∝≠∼≜≃≪≫↦")
 _EQ_NUMBER = re.compile(r"^\(?\s*[A-Z]?\d+(\.\d+)?[a-z]?\s*\)?$")
+_MATH_FUNC = {"log", "sin", "cos", "tan", "exp", "min", "max", "sup", "inf",
+              "lim", "det", "dim", "ker", "div", "mod", "arg", "deg", "gcd",
+              "hom", "sgn", "diag", "rank", "trace", "var", "cov", "std"}
 
 
 def _is_math_char(ch: str) -> bool:
@@ -625,7 +628,8 @@ def _math_profile(l: Line) -> tuple[float, int, bool, bool]:
         if script_math:
             scripts = True
         relation |= any(c in _RELATION for c in t)
-    words = sum(1 for w in re.findall(r"[A-Za-z]{3,}", " ".join(plain)))
+    words = sum(1 for w in re.findall(r"[A-Za-z]{3,}", " ".join(plain))
+                if w.lower() not in _MATH_FUNC)
     return (math / total if total else 0.0, words, relation, scripts)
 
 
@@ -676,7 +680,8 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
                 number = bool(_EQ_NUMBER.match(l.text.strip())) and l.x0 >= b[2] - 5 \
                     and min(l.y1, b[3]) - max(l.y0, b[1]) > 0.4 * l.height
                 share = _math_profile(l)[0]
-                cont = l.text.lstrip()[:1] in "+=−-" and l.width < 0.5 * text_w
+                _first = l.text.lstrip()[:1]
+                cont = (_first in "+−-×=≤≥≈≡∈⊂⊆⇒∝≠∼≜≃≪≫↦") and l.width < 0.5 * text_w
                 if (near and inside_x and (short or share >= 0.3)) or number or (near and cont):
                     members.append(l)
                     b[:] = [min(b[0], l.x0), min(b[1], l.y0), max(b[2], l.x1), max(b[3], l.y1)]
