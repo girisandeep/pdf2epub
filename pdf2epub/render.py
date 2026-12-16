@@ -87,7 +87,7 @@ def _join_vocab(prefix_word: str, suffix_word: str, vocab) -> bool:
         return False
     words = english_words()
     if words:
-        if joined in words:
+        if joined in words or known_word(joined, words):
             return True
         return not (known_word(pre, words) and known_word(suf, words))
     return pre not in _COMPOUND_PREFIX
