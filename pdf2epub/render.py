@@ -588,8 +588,10 @@ def render_blocks(blocks: list[Block], ctx: RenderCtx, *, heading_id,
                 else:
                     alt = im.alt.replace("�", "")[:300]
                     sr = f'<span class="eq-sr">{escape(alt)}</span>' if alt.strip() else ""
+                    no = equation_number(im.alt)
+                    tag = f'<span class="eqno">{escape(no)}</span>' if no else ""
                     html.append(f'<div class="equation"{aid}><img class="equation" src="{href}" alt={quoteattr(alt)} '
-                                f'role="img" style="width:{w:.2f}em"/>{sr}</div>')
+                                f'role="img" style="width:{w:.2f}em"/>{sr}{tag}</div>')
             elif href:
                 cap = inline_html(b.caption, ctx) if b.caption else ""
                 if not cap and im.alt and CAPTION_RE.match(im.alt):
