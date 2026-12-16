@@ -7,7 +7,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
 from statistics import median
 
-from .model import Block, FootnoteDef, ImageItem, Line, PageData, TableItem
+from .model import Block, FootnoteDef, ImageItem, Line, PageData, Span, TableItem
 from .text import BULLETS, TERMINAL, list_marker, norm_key, norm_title
 
 CAPTION_RE = re.compile(r"^\s*(fig(?:ure)?s?\.?|table|tab\.|chart|diagram|photo|plate|scheme|listing|exhibit)"
@@ -1775,6 +1775,38 @@ def _algo_should_stop(blocks: list[Block], j: int, saw_terminator: bool) -> bool
     return bj.y0 - prev_y1 > bj.lines[0].size * 3
 
 
+def _eq_image_to_line(b: Block) -> Line:
+    """Convert an equation image block back to a text Line using its alt text."""
+    im = b.image
+    alt = (im.alt or "").strip()
+    sz = 10.0
+    span = Span(text=alt, size=sz, bbox=im.bbox)
+    return Line(bbox=im.bbox, page=im.page, spans=[span])
+
+
+def _merge_algo_blocks(blocks: list[Block], start: int, end: int,
+                       extra_images: list[Block]) -> Block:
+    """Merge a range of blocks into a single algorithm block, absorbing small equation images."""
+    merged = Block("algorithm", blocks[start].page,
+                   region=blocks[start].region, y0=blocks[start].y0)
+    line_heights = [ln.height for bk in blocks[start:end]
+                    if bk.kind != "image" for ln in bk.lines if ln.height > 0]
+    typical_lh = median(line_heights) if line_heights else 14.0
+    for k in range(start, end):
+        bk = blocks[k]
+        if bk.kind == "image" and bk.image and bk.image.kind == "equation":
+            alt = (bk.image.alt or "").strip()
+            eq_h = bk.image.bbox[3] - bk.image.bbox[1]
+            if alt and eq_h < typical_lh * 2.5:
+                merged.lines.append(_eq_image_to_line(bk))
+            else:
+                extra_images.append(bk)
+        elif bk.kind != "image":
+            merged.lines.extend(bk.lines)
+    merged.lines.sort(key=lambda ln: (round(ln.y0 / 3), ln.x0))
+    return merged
+
+
 def detect_algorithms(blocks: list[Block]) -> list[Block]:
     """Detect algorithm/pseudocode blocks by structural patterns (Require/←/while...do)."""
     out: list[Block] = []
@@ -1804,15 +1836,9 @@ def detect_algorithms(blocks: list[Block]) -> list[Block]:
             if pseudocode_count >= 2 and j > run_start:
                 if is_heading:
                     out.append(b)
-                merged = Block("algorithm", blocks[run_start].page,
-                               region=blocks[run_start].region,
-                               y0=blocks[run_start].y0)
-                for k in range(run_start, j):
-                    if blocks[k].kind != "image":
-                        merged.lines.extend(blocks[k].lines)
-                    else:
-                        out.append(blocks[k])
-                out.append(merged)
+                kept_imgs: list[Block] = []
+                out.append(_merge_algo_blocks(blocks, run_start, j, kept_imgs))
+                out.extend(kept_imgs)
                 i = j
                 continue
         elif b.kind == "para" and _ALGO_KEYWORD.match(b.text.strip()):
@@ -1834,15 +1860,9 @@ def detect_algorithms(blocks: list[Block]) -> list[Block]:
                     break
                 j += 1
             if pseudocode_count >= 3 and j > i:
-                merged = Block("algorithm", blocks[i].page,
-                               region=blocks[i].region,
-                               y0=blocks[i].y0)
-                for k in range(i, j):
-                    if blocks[k].kind != "image":
-                        merged.lines.extend(blocks[k].lines)
-                    else:
-                        out.append(blocks[k])
-                out.append(merged)
+                kept_imgs2: list[Block] = []
+                out.append(_merge_algo_blocks(blocks, i, j, kept_imgs2))
+                out.extend(kept_imgs2)
                 i = j
                 continue
         out.append(b)

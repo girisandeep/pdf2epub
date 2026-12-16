@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass, field, replace
 from xml.sax.saxutils import escape, quoteattr
 
-from .analyze import FN_SYMBOLS, DocStats, base_y
+from .analyze import CAPTION_RE, FN_SYMBOLS, DocStats, base_y
 from .model import Block, FootnoteDef, Line, Span
 from .mathml import equation_number, to_mathml
 from .text import _COMPOUND_PREFIX, english_words, known_word, norm_title, strip_numbering
@@ -592,6 +592,8 @@ def render_blocks(blocks: list[Block], ctx: RenderCtx, *, heading_id,
                                 f'role="img" style="width:{w:.2f}em"/>{sr}</div>')
             elif href:
                 cap = inline_html(b.caption, ctx) if b.caption else ""
+                if not cap and im.alt and CAPTION_RE.match(im.alt):
+                    cap = escape(im.alt[:300].replace("�", ""))
                 alt = quoteattr((_plain(b.caption, ctx)[:200] if b.caption else (im.alt[:200] if im.alt else "Figure")).replace("�", ""))
                 fig = f'<img src="{href}" alt={alt} role="img"/>'
                 if cap:
