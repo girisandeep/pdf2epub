@@ -162,7 +162,8 @@ def evaluate_epub(epub_path: str, ref: Counter) -> dict:
     common = sum((ref & got).values())
     texts = [t for t, _, _ in paras if t]
     frag = sum(1 for t, _, li in paras if t and not li and len(t) < 40
-               and not t.endswith((".", "?", "!", ":", '"', "”", "]", ")")))
+               and not t.endswith((".", "?", "!", ":", '"', "”", "]", ")",
+                                        "。", "？", "！")))
     dup = sum(1 for a, b in zip(texts, texts[1:]) if a == b and len(a) >= 60)
     mathjunk = sum(1 for t, s, _ in paras if s >= 3 and len(t) < 120 and len(t) / s < 15)
 
