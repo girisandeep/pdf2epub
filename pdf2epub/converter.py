@@ -500,9 +500,10 @@ _THEOREM_NUM = re.compile(
     r"\s+(\d+(?:\.\d+)*[a-z]?)\s*[.:(]", re.I)
 
 _SECTION_NUM = re.compile(r"^(\d+(?:\.\d+)*[a-z]?)(?:\s|[.)])")
+_APPENDIX_NUM = re.compile(r"^([A-Z](?:\.\d+)*)(?:\s|[.)])")
 
 _SECTION_WORD = re.compile(
-    r"^(?:Section|Appendix|Chapter)\s+(\d+(?:\.\d+)*[a-z]?)\s", re.I)
+    r"^(?:Section|Appendix|Chapter)\s+(\d+(?:\.\d+)*[a-z]?|[A-Z](?:\.\d+)*)\s", re.I)
 
 
 def _canon(kind: str) -> str:
@@ -634,6 +635,11 @@ def _build_xref_targets(blocks: list[Block], chapters: list[dict], ctx: RenderCt
                 num = m.group(1)
                 ctx.xref_targets.setdefault(f"section {num}", (file, b.anchor))
                 ctx.xref_targets.setdefault(f"appendix {num}", (file, b.anchor))
+            m = _APPENDIX_NUM.match(text)
+            if m:
+                num = m.group(1)
+                ctx.xref_targets.setdefault(f"appendix {num}", (file, b.anchor))
+                ctx.xref_targets.setdefault(f"section {num}", (file, b.anchor))
 
 
 def _split_chapters(blocks: list[Block], opts: ConversionOptions, ctx: RenderCtx):

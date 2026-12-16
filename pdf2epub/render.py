@@ -14,6 +14,7 @@ URL_RE = re.compile(r"(?<![\w@/])((?:https?://|www\.)[^\s<>\"']+[^\s<>\"'.,;:!?)
 MAIL_RE = re.compile(r"(?<![\w.@])([\w.+-]+@[\w-]+(?:\.[\w-]+)+)")
 
 # Cross-reference patterns: "Figure 1", "Fig. 2", "Table 3", "Eq. (4)", "Section 5.1", etc.
+_ID = r"(?:\d+(?:\.\d+)*[a-z]?|[A-Z](?:\.\d+)*)"
 _XREF_RE = re.compile(
     r"(?<![.\w])"                               # not mid-word / decimal continuation
     r"(Fig(?:ure)?s?\.?|Tables?|Tab\.|"
@@ -23,10 +24,9 @@ _XREF_RE = re.compile(
     r"Appendi(?:x|ces)|Algorithms?|Theorems?|Lemmas?|"
     r"Corollar(?:y|ies)|Propositions?|Definitions?)"
     r"\s*"
-    r"(?:\((\d+(?:\.\d+)*[a-z]?)\)|(\d+(?:\.\d+)*[a-z]?))"   # (4) or 1.2
+    r"(?:\((" + _ID + r")\)|(" + _ID + r"))"    # (4) or 1.2 or A or B.1
     , re.I)
 
-_NUM = r"\d+(?:\.\d+)*[a-z]?"
 _XREF_MULTI_RE = re.compile(
     r"(?<![.\w])"
     r"(Fig(?:ure)?s?\.?|Tables?|Tab\.|"
@@ -36,8 +36,8 @@ _XREF_MULTI_RE = re.compile(
     r"Appendi(?:x|ces)|Algorithms?|Theorems?|Lemmas?|"
     r"Corollar(?:y|ies)|Propositions?|Definitions?)"
     r"\s*"
-    r"(" + _NUM + r"(?:\s*[,;]\s*" + _NUM + r")*"
-    r"(?:\s+and\s+" + _NUM + r")?)"
+    r"(" + _ID + r"(?:\s*[,;]\s*" + _ID + r")*"
+    r"(?:\s+and\s+" + _ID + r")?)"
     , re.I)
 
 _CITE_RE = re.compile(r"\[(\d+(?:\s*[,;]\s*\d+)*)\]")
@@ -266,13 +266,13 @@ def _insert_xrefs(html: str, ctx: RenderCtx) -> str:
         for m in _XREF_MULTI_RE.finditer(text):
             kind = m.group(1)
             nums_str = m.group(2)
-            nums = re.findall(r"\d+(?:\.\d+)*[a-z]?", nums_str)
+            nums = re.findall(_ID, nums_str)
             if len(nums) < 2:
                 continue
             parts_x: list[str] = []
             any_linked = False
             pos = 0
-            for nm in re.finditer(r"\d+(?:\.\d+)*[a-z]?", nums_str):
+            for nm in re.finditer(_ID, nums_str):
                 parts_x.append(nums_str[pos:nm.start()])
                 key = _xref_key(kind, nm.group())
                 tgt = ctx.xref_targets.get(key)
