@@ -80,6 +80,8 @@ def test_dehyphenation_keeps_compounds(pdfs):
     _, chapters, _ = run(pdfs, "hyphen")
     t = text(chapters[0])
     assert "international hyphenation" in t and "well-known" in t
+    assert "arrangements" in t, "inflected words must be dehyphenated"
+    assert "deployments" in t, "inflected words must be dehyphenated"
 
 
 def test_footnotes_linked(pdfs):
@@ -306,6 +308,10 @@ def test_crossrefs(pdfs):
     # the table anchor must actually exist
     anchor = links["Table 1"].split("#")[-1]
     assert anchor in targets, f"Table 1 anchor {anchor} not found; targets: {targets}"
+    # Appendix A cross-reference
+    assert "Appendix A" in links, f"Appendix A not linked; links: {links}"
+    app_anchor = links["Appendix A"].split("#")[-1]
+    assert app_anchor in targets, f"Appendix A anchor {app_anchor} not found; targets: {targets}"
 
 
 def test_bibliography(pdfs):

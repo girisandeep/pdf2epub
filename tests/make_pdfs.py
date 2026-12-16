@@ -86,6 +86,8 @@ def hyphenated(path: str) -> None:
     y = 700
     lines = ["This paragraph demonstrates inter-", "national hyphenation handling, plus a well-",
              "known compound word that must survive.", "",
+             "Several complex ar-", "rangements were made for the large-scale deploy-",
+             "ments across multiple pages.", "",
              ]
     for ln in lines:
         c.drawString(72, y, ln)
@@ -220,7 +222,13 @@ def crossrefs(path: str) -> None:
                            ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey)]))
     story.append(Paragraph("Table 1: Comparison of model accuracy.", cap))
     story.append(t)
-    story.append(Paragraph("Table 1 shows that our model outperforms the baseline.", body))
+    story.append(Paragraph("Table 1 shows that our model outperforms the baseline. "
+                           "Details are in Appendix A.", body))
+
+    story.append(PageBreak())
+    story.append(Paragraph("A Additional Details", h1))
+    story.append(Paragraph("This appendix provides additional experimental details "
+                           "referenced in Section 2.", body))
 
     doc.build(story)
 
