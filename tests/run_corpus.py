@@ -80,7 +80,8 @@ def evaluate(args: tuple) -> dict:
     common = sum((ref & got).values())
     texts = [t for t, _, _ in paras if t]
     frag = sum(1 for t, _, li in paras if t and not li and len(t) < 40
-               and not t.endswith((".", "?", "!", ":", '"', "”", "]", ")")))
+               and not t.endswith((".", "?", "!", ":", '"', "”", "]", ")",
+                                        "。", "？", "！")))
     dup = sum(1 for a, b in zip(texts, texts[1:]) if a == b and len(a) >= 60)
     return {
         "pages": rep.pages, "secs": round(secs, 1), "chapters": rep.chapters, "headings": rep.headings,
@@ -122,7 +123,7 @@ def main() -> int:
             continue
         print(f"{name:14}" + "".join(f"{str(r[c]):>10}" for c in cols))
         b = base.get(name)
-        if not b or "error" in b:
+        if not b or "error" in b or "recall" not in b:
             continue
         if r["recall"] < b["recall"] - 0.005: problems.append(f"{name}: recall {b['recall']} -> {r['recall']}")
         if r["precision"] < b["precision"] - 0.005: problems.append(f"{name}: precision {b['precision']} -> {r['precision']}")
