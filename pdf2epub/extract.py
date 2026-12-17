@@ -1080,5 +1080,21 @@ def extract_page(doc: pymupdf.Document, pno: int, *, with_images: bool = True,
                 num = sum(1 for c in cells if re.fullmatch(r"[\d\s.,\-−+eE]+", c))
                 return num / len(cells) >= 0.6
             tables = [t for t in tables if not _is_chart_table(t)]
+
+    # --- hybrid OCR: replace programmatic text with OCR, keeping detected images ---
+    if ocr_mode == "text" and ocr and ocr.available and not pd.ocr:
+        img_boxes = [i.bbox for i in images]
+        try:
+            ocr_raw = ocr.page_lines(page)
+            ocr_lines = [l for l in ocr_raw
+                         if not any(_inside(l.bbox, ib, 0.5) for ib in img_boxes)]
+            if tables:
+                ocr_lines = [l for l in ocr_lines
+                             if not any(_inside(l.bbox, t.bbox, 0.5) for t in tables)]
+            lines = _merge_rows(ocr_lines, 2.5, -10.0)
+            pd.ocr = True
+        except Exception as e:
+            log.warning("hybrid OCR failed on page %d: %s", pno + 1, e)
+
     pd.lines, pd.images, pd.tables = lines, images, tables
     return pd

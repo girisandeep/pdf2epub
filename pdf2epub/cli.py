@@ -18,8 +18,8 @@ def main(argv=None) -> int:
     ap.add_argument("--pages", help='page selection, e.g. "1-10,15,20-"')
     ap.add_argument("--no-images", action="store_true", help="omit images and figures")
     ap.add_argument("--cover", choices=["auto", "on", "off"], default="auto")
-    ap.add_argument("--ocr", choices=["auto", "off", "force"], default="auto",
-                    help="OCR scanned pages (Tesseract if installed, otherwise RapidOCR)")
+    ap.add_argument("--ocr", choices=["auto", "off", "force", "text"], default="auto",
+                    help="OCR scanned pages (auto|force), or use OCR for all text while keeping images (text)")
     ap.add_argument("--ocr-lang", default="eng", help="Tesseract language code (default: eng)")
     ap.add_argument("--split-level", type=int, help="heading level that starts a new chapter (default: auto)")
     ap.add_argument("--keep-running-heads", action="store_true", help="do not strip repeating headers/footers")
@@ -50,7 +50,7 @@ def main(argv=None) -> int:
     opts = ConversionOptions(title=a.title, author=a.author, language=a.language, pages=a.pages,
                              images=not a.no_images, cover=a.cover, ocr=a.ocr, ocr_lang=a.ocr_lang,
                              split_level=a.split_level, keep_running_heads=a.keep_running_heads,
-                             footnotes=not a.no_footnotes, equations=not a.no_equations, ml="on" if a.ml else "off", mathml=a.mathml or a.mathml_gpu, mathml_backend="codeformula" if a.mathml_gpu else "auto", ml_tables=not a.no_ml_tables, use_outline=not a.ignore_outline)
+                             footnotes=not a.no_footnotes, equations=not a.no_equations, ml="on" if (a.ml or a.ocr == "text") else "off", mathml=a.mathml or a.mathml_gpu, mathml_backend="codeformula" if a.mathml_gpu else "auto", ml_tables=not a.no_ml_tables, use_outline=not a.ignore_outline)
     rc, reports = 0, []
     ext = ".epub"
     if a.output and a.output.lower().endswith((".html", ".htm")):
