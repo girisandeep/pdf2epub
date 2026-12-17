@@ -524,6 +524,7 @@ def _build_xref_targets(blocks: list[Block], chapters: list[dict], ctx: RenderCt
             block_file[id(b)] = ch["file"]
 
     xid = 0  # counter for unique xref anchors
+    prev_block: Block | None = None
     for b in blocks:
         file = block_file.get(id(b), "")
         if not file:
@@ -567,13 +568,26 @@ def _build_xref_targets(blocks: list[Block], chapters: list[dict], ctx: RenderCt
 
         # --- algorithms (from first line or caption) ---
         if b.kind == "algorithm" and b.lines:
-            # Look for "Algorithm N" in the first line or in an adjacent heading
             first_text = b.lines[0].text.strip()
             m = re.match(r"Algorithm\s+(\d+)", first_text, re.I)
             if m:
                 xid += 1
                 b.anchor = b.anchor or f"xref{xid}"
                 ctx.xref_targets.setdefault(f"algorithm {m.group(1)}", (file, b.anchor))
+
+        # --- algorithm rasterized as equation image ---
+        if b.kind == "image" and b.image and b.image.kind == "equation":
+            src = b.image.alt or ""
+            if b.synthetic_text:
+                src = b.synthetic_text + " " + src
+            if prev_block and prev_block.kind == "para":
+                src = prev_block.text + " " + src
+            for am in re.finditer(r"Algorithm\s+(\d+)", src, re.I):
+                key = f"algorithm {am.group(1)}"
+                if key not in ctx.xref_targets:
+                    xid += 1
+                    b.anchor = b.anchor or f"xref{xid}"
+                    ctx.xref_targets.setdefault(key, (file, b.anchor))
 
         # --- tables with caption absorbed into cell content ---
         if b.kind == "table" and b.table:
@@ -621,6 +635,8 @@ def _build_xref_targets(blocks: list[Block], chapters: list[dict], ctx: RenderCt
             m_bib = re.match(r"bib\d+-(.+)", b.anchor)
             cite_key = m_bib.group(1) if m_bib else b.anchor
             ctx.xref_targets.setdefault(f"cite {cite_key}", (file, b.anchor))
+
+        prev_block = b
 
         # --- headings with section numbers ---
         if b.kind == "heading" and b.anchor:

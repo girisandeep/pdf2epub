@@ -525,6 +525,7 @@ def render_blocks(blocks: list[Block], ctx: RenderCtx, *, heading_id,
     prev_eq = False
     _eq_lead = ""
     _eq_lead_fns: list[FootnoteDef] = []
+    _eq_lead_anchor = ""
     i, n = 0, len(blocks)
     while i < n:
         b = blocks[i]
@@ -539,10 +540,12 @@ def render_blocks(blocks: list[Block], ctx: RenderCtx, *, heading_id,
             last_page = b.page
         k = b.kind
         if _eq_lead and not (k == "image" and b.image and b.image.kind == "equation"):
-            html.append(f'<p class="eq-cont">{_eq_lead}</p>')
+            la = f' id="{_eq_lead_anchor}"' if _eq_lead_anchor else ""
+            html.append(f'<p class="eq-cont"{la}>{_eq_lead}</p>')
             html.extend(_fn_aside(fn, ctx) for fn in _eq_lead_fns)
             _eq_lead = ""
             _eq_lead_fns = []
+            _eq_lead_anchor = ""
         if k == "heading":
             h_sink: list[FootnoteDef] = []
             if b.synthetic_text is not None:
@@ -578,6 +581,7 @@ def render_blocks(blocks: list[Block], ctx: RenderCtx, *, heading_id,
                     if short_bridge:
                         _eq_lead = body
                         _eq_lead_fns = list(sink)
+                        _eq_lead_anchor = b.anchor or ""
                         sink.clear()
                     else:
                         cls = ""
@@ -625,8 +629,15 @@ def render_blocks(blocks: list[Block], ctx: RenderCtx, *, heading_id,
             if href and im.kind == "equation":
                 lead = f'<span class="eq-lead">{_eq_lead}</span>' if _eq_lead else ""
                 lead_fns = _eq_lead_fns
+                if _eq_lead_anchor:
+                    if not b.anchor:
+                        b.anchor = _eq_lead_anchor
+                        aid = f' id="{b.anchor}"'
+                    elif _eq_lead_anchor != b.anchor:
+                        lead = f'<span id="{_eq_lead_anchor}"></span>{lead}'
                 _eq_lead = ""
                 _eq_lead_fns = []
+                _eq_lead_anchor = ""
                 w = (im.width + 4) / max(ctx.stats.body_size, 6.0)
                 mathml = to_mathml(im.latex, im.alt, altimg=href) if im.latex else None
                 no = _compact_eq_numbers(im.eq_number) if im.eq_number else equation_number(im.alt)
