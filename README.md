@@ -7,7 +7,7 @@ tables, figures, footnotes, equations) and rebuilds it as a real, reflowable EPU
 
 *The same paper on the same Kindle. [Direct Preference Optimization](https://arxiv.org/abs/2305.18290), Rafailov et al., CC BY 4.0.*
 
-On 32 test documents, 1.0% of paragraphs came out as stray fragments, against 18.8% with Calibre ([benchmark](#benchmark)).
+On 32 test documents, 1.5% of paragraphs came out as stray fragments, against 18.8% with Calibre ([benchmark](#benchmark)).
 
 ```bash
 pip install pdf2epub3            # the command and import name are both `pdf2epub`
@@ -148,10 +148,10 @@ and more). Both tools convert the same PDFs with default settings, and the same 
 
 | Metric | pdf2epub | Calibre 9.19 |
 |---|---|---|
-| Stray fragments (% of paragraphs) | **1.0%** | 18.8% |
-| Headings detected | **1,488** | 153 |
+| Stray fragments (% of paragraphs) | **1.5%** | 18.8% |
+| Headings detected | **1,471** | 153 |
 | Tables detected | **226** | 0 |
-| Precision (no junk text) | **0.984** | 0.952 |
+| Precision (no junk text) | **0.983** | 0.952 |
 | Recall (text recovered) | 0.962 | 0.963 |
 | Average conversion time | 6.0 s | **3.5 s** |
 
