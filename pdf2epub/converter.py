@@ -124,7 +124,7 @@ def _set_contextual_alt(blocks: list[Block]) -> None:
             j = i + d
             if 0 <= j < n and blocks[j].kind == "para" and blocks[j].page == b.page:
                 t = blocks[j].text.strip()
-                if 10 < len(t) < 200:
+                if 10 < len(t) < 200 and not t[0].islower():
                     b.image.alt = t[:200]
                     break
 
