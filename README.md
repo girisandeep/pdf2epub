@@ -14,6 +14,8 @@ pip install -U pdf2epub3         # upgrade to the latest release
 The PyPI project is [`pdf2epub3`](https://pypi.org/project/pdf2epub3/); the unrelated `pdf2epub` project uses the same import name, so don't install both
 in one environment.
 
+See the output first: [sample EPUBs](https://convertpdftobook.com/papers/) of openly licensed papers, no signup needed.
+
 Don't want to install anything? [ConvertPDFtoBook](https://convertpdftobook.com) is the hosted version (paid, first 50 pages free).
 
 ```bash
