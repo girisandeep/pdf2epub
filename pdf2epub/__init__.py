@@ -2,4 +2,4 @@
 from .converter import ConversionOptions, ConversionReport, convert
 
 __all__ = ["convert", "ConversionOptions", "ConversionReport"]
-__version__ = "1.1.1"
+__version__ = "1.1.2"
