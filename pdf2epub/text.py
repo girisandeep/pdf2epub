@@ -151,6 +151,47 @@ def known_word(w: str, words: set[str]) -> bool:
     return False
 
 
+_CONCAT_RUN = re.compile(r"[a-zA-ZÀ-ɏ]{12,}")
+
+
+def segment_ocr_words(text: str) -> str:
+    """Split concatenated words produced by OCR (e.g. 'functionsplotted' -> 'functions plotted')."""
+    words = english_words()
+    if not words:
+        return text
+
+    def _split_run(m: re.Match) -> str:
+        run = m.group()
+        parts = _segment(run.lower(), words)
+        if parts is None:
+            return run
+        out = []
+        pos = 0
+        for p in parts:
+            out.append(run[pos:pos + len(p)])
+            pos += len(p)
+        return " ".join(out)
+
+    return _CONCAT_RUN.sub(_split_run, text)
+
+
+def _segment(s: str, words: set[str]) -> list[str] | None:
+    """Dynamic-programming word segmentation; returns list of words or None."""
+    n = len(s)
+    best: list[list[str] | None] = [None] * (n + 1)
+    best[0] = []
+    for i in range(n):
+        if best[i] is None:
+            continue
+        for end in range(i + 2, min(i + 25, n + 1)):
+            cand = s[i:end]
+            if known_word(cand, words) and len(cand) >= 2:
+                new = best[i] + [cand]
+                if best[end] is None or len(new) < len(best[end]):
+                    best[end] = new
+    return best[n]
+
+
 _DEHYPH_RE = re.compile(r"([a-zA-ZÀ-ɏ]+)[-­]\s+([a-zA-ZÀ-ɏ]+)")
 
 

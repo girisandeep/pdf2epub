@@ -11,7 +11,7 @@ from typing import Optional
 import pymupdf
 
 from .model import ImageItem, Line, PageData, Span, TableItem
-from .text import clean
+from .text import clean, segment_ocr_words
 
 log = logging.getLogger("pdf2epub")
 
@@ -92,7 +92,7 @@ class OcrEngine:
             bb = (min(xs) / zoom, min(ys) / zoom, max(xs) / zoom, max(ys) / zoom)
             h = bb[3] - bb[1]
             sp = Span(clean(text), max(h * 0.78, 4.0), bb, origin_y=bb[3] - h * 0.2)
-            out.append(Line(bbox=bb, page=page.number, spans=[sp]))
+            out.append(Line(bbox=bb, page=page.number, spans=[sp], ocr=True))
         # box heights jitter with ascenders/descenders: snap near-median sizes to the median
         # OCR has no font info so sizes beyond 2× median are noise, not real headings
         if out:
@@ -105,6 +105,15 @@ class OcrEngine:
                 elif sp.size > 2.0 * med:
                     sp.size = med * 1.3
         return out
+
+
+def _segment_ocr_lines(lines: list[Line]) -> None:
+    """Split concatenated words in OCR spans in-place."""
+    for ln in lines:
+        for i, sp in enumerate(ln.spans):
+            fixed = segment_ocr_words(sp.text)
+            if fixed != sp.text:
+                ln.spans[i] = replace(sp, text=fixed)
 
 
 # ------------------------------------------------------------------ line building
@@ -174,22 +183,25 @@ def _mark_scripts(line: Line) -> None:
                 s.sub = True
 
 
-def _gap_needs_space(prev: Span, nxt: Span) -> bool:
+def _gap_needs_space(prev: Span, nxt: Span, ocr: bool = False) -> bool:
     if prev.text.endswith(" ") or nxt.text.startswith(" "):
         return False
     gap = nxt.bbox[0] - prev.bbox[2]
+    if ocr:
+        return gap >= -0.5
     return gap > 0.18 * min(prev.size, nxt.size)
 
 
 def _merge_row(a: Line, b: Line) -> Line:
+    is_ocr = a.ocr or b.ocr
     spans = sorted(a.spans + b.spans, key=lambda s: s.bbox[0])
     out: list[Span] = []
     for s in spans:
-        if out and _gap_needs_space(out[-1], s):
+        if out and _gap_needs_space(out[-1], s, ocr=is_ocr):
             s = replace(s, text=" " + s.text)
         out.append(s)
     bb = (min(a.x0, b.x0), min(a.y0, b.y0), max(a.x1, b.x1), max(a.y1, b.y1))
-    return Line(bbox=bb, page=a.page, spans=out, ocr=a.ocr or b.ocr)
+    return Line(bbox=bb, page=a.page, spans=out, ocr=is_ocr)
 
 
 _MARKER_ONLY = re.compile(r"^\(?(\d{1,3}|[a-z]|[ivxlc]{1,5})[.)]$", re.I)
@@ -1036,6 +1048,7 @@ def extract_page(doc: pymupdf.Document, pno: int, *, with_images: bool = True,
         raw = [l for l in raw if not any(_inside(l.bbox, t.bbox, 0.5) for t in tables)]
     if pd.ocr:
         lines = _merge_rows(raw, 2.5, -10.0)
+        _segment_ocr_lines(lines)
     else:
         from .layout import _find_cut
         cut = _find_cut(raw) or 0.0
@@ -1092,6 +1105,7 @@ def extract_page(doc: pymupdf.Document, pno: int, *, with_images: bool = True,
                 ocr_lines = [l for l in ocr_lines
                              if not any(_inside(l.bbox, t.bbox, 0.5) for t in tables)]
             lines = _merge_rows(ocr_lines, 2.5, -10.0)
+            _segment_ocr_lines(lines)
             pd.ocr = True
         except Exception as e:
             log.warning("hybrid OCR failed on page %d: %s", pno + 1, e)
