@@ -666,7 +666,15 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
               or bool(re.search(r"\bof\b|\bis\b|\bit\b|\ban\b", _low))
         if ok_words and narrow and not prose and ((scripts and share >= 0.2) or (rel and has_italic and no_mono)):
             return True
-        return ok_words and ((share >= 0.4) or (not prose and rel and (scripts or share >= 0.15)))
+        thr = 0.4
+        if prose:
+            fm = re.match(r"([A-Z][a-z]{2,})", _txt)
+            if fm and fm.group(1).lower() in {"from", "since", "given", "hence",
+                                               "thus", "therefore", "however", "here",
+                                               "note", "then", "after", "before",
+                                               "also", "both", "using", "between"}:
+                thr = 0.65
+        return ok_words and ((share >= thr) or (not prose and rel and (scripts or share >= 0.15)))
 
     seeds = [l for l in lines if mathy(l)]
     if not seeds:
@@ -703,6 +711,12 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
                 above = l.y1 < b[1]
                 if (near and inside_x and (short or share >= 0.3) and not (above and share == 0)) \
                         or number or (near and cont):
+                    if not short and share < 0.65:
+                        _fm = re.match(r"([A-Z][a-z]{2,})", l.text.strip())
+                        if _fm and _fm.group(1).lower() in {"from", "since", "given",
+                                "hence", "thus", "therefore", "however", "here",
+                                "note", "then", "after", "before", "also", "using"}:
+                            continue
                     if short and above and share < 0.3:
                         on_prose = any(
                             ol.width > 0.8 * text_w
