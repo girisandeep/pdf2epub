@@ -3,6 +3,8 @@
 **Read PDFs on your e-reader without zooming.** pdf2epub works out the structure of each page (columns, headings,
 tables, figures, footnotes, equations) and rebuilds it as a real, reflowable EPUB 3 book. It runs on your own machine.
 
+![The same paper on a 6-inch screen: PDF page versus pdf2epub output](https://raw.githubusercontent.com/girisandeep/pdf2epub/main/docs/pdf-vs-epub.png)
+
 On 32 test documents, 1.0% of paragraphs came out as stray fragments, against 18.8% with Calibre ([benchmark](#benchmark)).
 
 ```bash
@@ -162,6 +164,7 @@ so those scores are not a fair comparison and are not listed here.
 ## Known limits
 
 * Display equations are images by default (not MathML); use `--ml --mathml` for reflowable MathML where the formula model is confident. Inline math is styled text.
+* In math-heavy papers a display equation can land after the paragraph it belongs in, or take part of the next line with it.
 * Tables without any ruling lines and with no multi-line cells are not detected and stay as text.
 * Reading order for heavily irregular layouts (magazines, sidebars) is a best effort.
 * OCR quality depends on the engine; install Tesseract for the best results.
