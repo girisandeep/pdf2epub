@@ -602,8 +602,7 @@ _MATH_FUNC = {"log", "sin", "cos", "tan", "exp", "min", "max", "sup", "inf",
 def _is_math_char(ch: str) -> bool:
     o = ord(ch)
     return (ch in _MATH_CHARS or 0x0370 <= o <= 0x03FF or 0x2200 <= o <= 0x22FF
-            or 0x1D400 <= o <= 0x1D7FF or 0x2190 <= o <= 0x21FF
-            or (o < 0x20 and not ch.isspace()))
+            or 0x1D400 <= o <= 0x1D7FF or 0x2190 <= o <= 0x21FF)
 
 
 def _math_profile(l: Line) -> tuple[float, int, bool, bool]:
