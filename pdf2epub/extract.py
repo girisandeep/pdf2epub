@@ -651,7 +651,7 @@ def _math_profile(l: Line) -> tuple[float, int, bool, bool]:
         t = s.text.strip()
         if not t:
             continue
-        mf = bool(_MATH_FONT.search(s.font))
+        mf = bool(_MATH_FONT.search(s.font)) or s.size < 1.0
         n = len(t.replace(" ", ""))
         total += n
         _ts = t.strip()
@@ -767,7 +767,8 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
                     continue
                 cy = (l.y0 + l.y1) / 2
                 near = b[1] - 1.1 * l.size <= cy <= b[3] + 1.1 * l.size
-                inside_x = l.x0 >= b[0] - max(body / 2, 5) and l.x1 <= b[2] + 2
+                inside_x = l.x0 >= b[0] - max(body, 5) and l.x1 <= b[2] + 2
+                adjacent_x = l.x0 >= b[0] - max(body, 5) and l.x0 <= b[2] + body
                 short = len(l.text.strip()) <= 10
                 number = bool(_EQ_NUMBER.match(l.text.strip())) and l.x0 >= content_x1 - 5 \
                     and min(l.y1, b[3]) - max(l.y0, b[1]) > 0.4 * l.height
@@ -775,7 +776,8 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
                 _first = l.text.lstrip()[:1]
                 cont = (_first in "+−-×=≤≥≈≡∈⊂⊆⇒∝≠∼≜≃≪≫↦") and l.width < 0.5 * text_w
                 above = l.y1 < b[1]
-                if (near and inside_x and (short or share >= 0.3) and not (above and share == 0)) \
+                in_x = inside_x or (adjacent_x and short)
+                if (near and in_x and (short or share >= 0.3) and not (above and share == 0)) \
                         or number or (near and cont):
                     if not short and share < 0.65:
                         _fm = re.match(r"([A-Z][a-z]{2,})", l.text.strip())
