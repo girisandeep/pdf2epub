@@ -54,6 +54,7 @@ _XREF_MULTI_RE = re.compile(
     r"\s*"
     r"(" + _ID + r"(?:\s*[,;]\s*" + _ID + r")*"
     r"(?:\s+and\s+" + _ID + r")?)"
+    r"(?!\w)"
     , re.I)
 
 _CITE_RE = re.compile(r"\[(\d+(?:\s*[,;]\s*\d+)*)\]")
