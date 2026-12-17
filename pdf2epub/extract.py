@@ -691,6 +691,27 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
         else:
             clusters.append([l])
             boxes.append([l.x0, l.y0, l.x1, l.y1])
+    merged = True
+    while merged:
+        merged = False
+        i = 0
+        while i < len(clusters):
+            j = i + 1
+            while j < len(clusters):
+                bi, bj = boxes[i], boxes[j]
+                v_overlap = min(bi[3], bj[3]) - max(bi[1], bj[1])
+                hi = bi[3] - bi[1]
+                hj = bj[3] - bj[1]
+                if v_overlap > 0.3 * min(hi, hj):
+                    clusters[i].extend(clusters[j])
+                    bi[:] = [min(bi[0], bj[0]), min(bi[1], bj[1]),
+                             max(bi[2], bj[2]), max(bi[3], bj[3])]
+                    del clusters[j]
+                    del boxes[j]
+                    merged = True
+                else:
+                    j += 1
+            i += 1
     items: list[ImageItem] = []
     taken: set[int] = set()
     for c, b in zip(clusters, boxes):

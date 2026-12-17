@@ -170,6 +170,32 @@ def strip_running(pages: list[PageData], c: Counters, keep: bool = False) -> Non
             if drop:
                 c.running_removed += len(drop)
                 p.lines = [l for l in p.lines if id(l) not in drop]
+    # extended zone (16–19%): high-frequency repeating text just past the tight margin
+    if n >= 8:
+        ext_pages: dict[tuple, set[int]] = defaultdict(set)
+        ext_zones: dict[int, list[tuple[Line, tuple]]] = defaultdict(list)
+        for p in pages:
+            top_ext, bot_ext = 0.19 * p.height, 0.81 * p.height
+            top, bot = 0.16 * p.height, 0.84 * p.height
+            for l in p.lines:
+                in_ext = (top < l.y1 <= top_ext) or (bot_ext <= l.y0 < bot)
+                if not in_ext:
+                    continue
+                nk = norm_key(l.text)
+                if not nk or PAGE_NUM_RE.match(l.text):
+                    continue
+                key = (nk, round(l.y0 / 6))
+                ext_pages[key].add(p.number)
+                ext_zones[p.number].append((l, key))
+        thr = max(n * 0.15, 5)
+        for p in pages:
+            drop = set()
+            for l, key in ext_zones.get(p.number, []):
+                if len(ext_pages[key]) >= thr:
+                    drop.add(id(l))
+            if drop:
+                c.running_removed += len(drop)
+                p.lines = [l for l in p.lines if id(l) not in drop]
     # repeating small images (logos, rules) in margins or on many pages
     img_pages: dict[str, set[int]] = defaultdict(set)
     for p in pages:
