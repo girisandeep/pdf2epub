@@ -25,6 +25,7 @@ div.equation { position: relative; text-align: center; margin: .9em 0; } img.equ
 span.eqno { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
 .eq-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
 p.eq-cont { margin-top: -.3em; }
+.eq-lead { display: block; text-align: left; margin-bottom: .2em; }
 figcaption { font-size: .88em; font-style: italic; margin-top: .4em; text-align: center; }
 table { border-collapse: collapse; margin: 1em auto; max-width: 100%; font-size: .9em; word-break: break-word; page-break-inside: avoid; break-inside: avoid; }
 caption { font-weight: bold; margin-bottom: .4em; text-align: left; }

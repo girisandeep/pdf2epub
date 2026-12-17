@@ -506,6 +506,8 @@ def render_blocks(blocks: list[Block], ctx: RenderCtx, *, heading_id,
     seen_pages = {pg for pg, _ in page_map} if page_map is not None else set()
     last_page = -1
     prev_eq = False
+    _eq_lead = ""
+    _eq_lead_fns: list[FootnoteDef] = []
     i, n = 0, len(blocks)
     while i < n:
         b = blocks[i]
@@ -519,6 +521,11 @@ def render_blocks(blocks: list[Block], ctx: RenderCtx, *, heading_id,
                 seen_pages.add(pg)
             last_page = b.page
         k = b.kind
+        if _eq_lead and not (k == "image" and b.image and b.image.kind == "equation"):
+            html.append(f'<p class="eq-cont">{_eq_lead}</p>')
+            html.extend(_fn_aside(fn, ctx) for fn in _eq_lead_fns)
+            _eq_lead = ""
+            _eq_lead_fns = []
         if k == "heading":
             h_sink: list[FootnoteDef] = []
             if b.synthetic_text is not None:
@@ -547,15 +554,24 @@ def render_blocks(blocks: list[Block], ctx: RenderCtx, *, heading_id,
                     _collapsed_eq_frag = True
                     sink.clear()
                 else:
-                    cls = ""
-                    if all(l.italic for l in b.lines) and len(b.lines) >= 2:
-                        cls = "quote"
-                    elif prev_eq and b.text and b.text[0].islower():
-                        cls = "eq-cont"
-                    attrs = f' class="{cls}"' if cls else ""
-                    if b.anchor:
-                        attrs += f' id="{b.anchor}"'
-                    html.append(f"<p{attrs}>{body}</p>")
+                    next_eq = (i + 1 < n and blocks[i + 1].kind == "image"
+                               and blocks[i + 1].image and blocks[i + 1].image.kind == "equation")
+                    short_bridge = (next_eq and len(plain) < 50
+                                    and not plain.endswith((".", "?", "!", ":", '"', "”", "]", ")")))
+                    if short_bridge:
+                        _eq_lead = body
+                        _eq_lead_fns = list(sink)
+                        sink.clear()
+                    else:
+                        cls = ""
+                        if all(l.italic for l in b.lines) and len(b.lines) >= 2:
+                            cls = "quote"
+                        elif prev_eq and b.text and b.text[0].islower():
+                            cls = "eq-cont"
+                        attrs = f' class="{cls}"' if cls else ""
+                        if b.anchor:
+                            attrs += f' id="{b.anchor}"'
+                        html.append(f"<p{attrs}>{body}</p>")
             for fn in sink:
                 html.append(_fn_aside(fn, ctx))
         elif k == "dl":
@@ -590,18 +606,23 @@ def render_blocks(blocks: list[Block], ctx: RenderCtx, *, heading_id,
             href = ctx.image_href.get(im.key)
             aid = f' id="{b.anchor}"' if b.anchor else ""
             if href and im.kind == "equation":
+                lead = f'<span class="eq-lead">{_eq_lead}</span>' if _eq_lead else ""
+                lead_fns = _eq_lead_fns
+                _eq_lead = ""
+                _eq_lead_fns = []
                 w = (im.width + 4) / max(ctx.stats.body_size, 6.0)
                 mathml = to_mathml(im.latex, im.alt, altimg=href) if im.latex else None
                 no = im.eq_number or equation_number(im.alt)
                 if mathml:
                     tag = f'<span class="eqno">{escape(no)}</span>' if no else ""
-                    html.append(f'<div class="equation mathml"{aid}>{mathml}{tag}</div>')
+                    html.append(f'<div class="equation mathml"{aid}>{lead}{mathml}{tag}</div>')
                 else:
                     alt = im.alt.replace("�", "")[:300]
                     sr = f'<span class="eq-sr">{escape(alt)}</span>' if alt.strip() else ""
                     tag = f'<span class="eqno">{escape(no)}</span>' if no else ""
-                    html.append(f'<div class="equation"{aid}><img class="equation" src="{href}" alt={quoteattr(alt)} '
+                    html.append(f'<div class="equation"{aid}>{lead}<img class="equation" src="{href}" alt={quoteattr(alt)} '
                                 f'role="img" style="width:{w:.2f}em"/>{sr}{tag}</div>')
+                html.extend(_fn_aside(fn, ctx) for fn in lead_fns)
             elif href:
                 cap = inline_html(b.caption, ctx) if b.caption else ""
                 if not cap and im.alt and CAPTION_RE.match(im.alt):
