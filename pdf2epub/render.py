@@ -700,7 +700,7 @@ def _render_structured_table(b: Block, ctx: RenderCtx) -> str:
     head_rows = 0
     while head_rows < t.nrows and by_row.get(head_rows) and all(c.get("head") for c in by_row[head_rows]):
         head_rows += 1
-    numeric = lambda x: bool(re.fullmatch(r"[\d.,%$€£()\-+\s]+", x or "")) and any(ch.isdigit() for ch in x)
+    numeric = lambda x: bool(re.fullmatch(r"[\d.,%$€£()\-+±∼~≈<>≤≥\s]+[a-z*†‡§¶]?", x or "")) and any(ch.isdigit() for ch in x)
     occupied = {(r, c) for cell in t.cells for r in range(cell["r0"], cell["r1"]) for c in range(cell["c0"], cell["c1"])
                 if (r, c) != (cell["r0"], cell["c0"])}
     out = ["<table>"]
@@ -748,7 +748,7 @@ def _render_table(b: Block, ctx: RenderCtx) -> str:
     ncol = max(len(r) for r in rows)
     rows = [r + [""] * (ncol - len(r)) for r in rows]
     first = rows[0]
-    numeric = lambda s: bool(re.fullmatch(r"[\d.,%$€£()\-+\s]+", s or "")) and any(ch.isdigit() for ch in s)
+    numeric = lambda s: bool(re.fullmatch(r"[\d.,%$€£()\-+±∼~≈<>≤≥\s]+[a-z*†‡§¶]?", s or "")) and any(ch.isdigit() for ch in s)
     header = all(c and not numeric(c) for c in first) or (not any(numeric(c) for c in first)
                                                           and any(numeric(c) for r in rows[1:] for c in r))
     out = ["<table>"]
