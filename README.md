@@ -4,15 +4,32 @@ Layout-aware PDF → EPUB 3 / HTML converter. It reconstructs *structure* (chapt
 lists, tables, footnotes, figures) instead of dumping text page by page.
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -e '.[ocr,dev]'
-.venv/bin/pdf2epub paper.pdf -o paper.epub            # single file → EPUB
-.venv/bin/pdf2epub paper.pdf -o paper.html            # single file → HTML
-.venv/bin/pdf2epub books/ -o out/ --report report.json # batch a folder
-.venv/bin/pdf2epub scan.pdf --ocr force --ocr-lang eng # force OCR
-.venv/bin/pdf2epub big.pdf --pages "1-40,55-" --split-level 2
+pip install pdf2epub3            # the command and import name are both `pdf2epub`
+pip install 'pdf2epub3[ocr]'     # with RapidOCR for scanned PDFs
+```
+
+The PyPI project is `pdf2epub3`; the unrelated `pdf2epub` project uses the same import name, so don't install both
+in one environment.
+
+```bash
+pdf2epub paper.pdf -o paper.epub            # single file → EPUB
+pdf2epub paper.pdf -o paper.html            # single file → HTML
+pdf2epub books/ -o out/ --report report.json # batch a folder
+pdf2epub scan.pdf --ocr force --ocr-lang eng # force OCR
+pdf2epub big.pdf --pages "1-40,55-" --split-level 2
 ```
 `pdf2epub -h` lists all options (`--title/--author/--language`, `--cover`, `--no-images`,
 `--keep-running-heads`, `--ignore-outline`, `--no-footnotes`, …).
+
+From Python:
+
+```python
+from pdf2epub import convert, ConversionOptions
+
+report = convert("paper.pdf", "paper.epub", ConversionOptions(title="My paper"))
+```
+
+For development: `git clone https://github.com/girisandeep/pdf2epub && cd pdf2epub && pip install -e '.[ocr,dev]'`.
 
 ## What it does
 
@@ -48,7 +65,7 @@ recall/precision against the PDF text layer. On the arXiv papers used during dev
 ## Deep-learning layout mode (`--ml`)
 
 ```bash
-pip install -e '.[ml]'        # pulls docling + torch (~1.4 GB); weights come from Hugging Face on first use
+pip install 'pdf2epub3[ml]'        # pulls docling + torch (~1.4 GB); weights come from Hugging Face on first use
 pdf2epub paper.pdf --ml
 ```
 Docling's RT-DETR layout model (`docling-layout-heron`, MIT) labels page regions: title, section header, text,

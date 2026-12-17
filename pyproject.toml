@@ -27,9 +27,9 @@ dependencies = ["pymupdf>=1.24"]
 
 [project.optional-dependencies]
 ocr = ["rapidocr-onnxruntime"]
-mathml = ["rapid-latex-ocr", "latex2mathml"]
-mathml-gpu = ["transformers", "torch", "latex2mathml", "Pillow"]
-ml = ["docling", "latex2mathml"]
+mathml = ["rapid-latex-ocr", "latex2mathml", "lxml"]
+mathml-gpu = ["transformers", "torch", "latex2mathml", "lxml", "Pillow"]
+ml = ["docling", "latex2mathml", "lxml"]
 dev = ["pytest", "reportlab", "lxml"]
 
 [project.urls]
@@ -41,7 +41,7 @@ Issues = "https://github.com/girisandeep/pdf2epub/issues"
 pdf2epub = "pdf2epub.cli:main"
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]

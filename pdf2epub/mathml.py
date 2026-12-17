@@ -197,7 +197,8 @@ def to_mathml(latex: str, alt: str, altimg: str | None = None) -> str | None:
         ml = etree.tostring(root, encoding="unicode")
     except Exception:
         return None
-    attrs = f" alttext={quoteattr(re.sub(r'\\s+', ' ', alt)[:300])}"
+    alttext = re.sub(r"\s+", " ", alt)[:300]               # outside the f-string: backslashes there need Python 3.12+
+    attrs = f" alttext={quoteattr(alttext)}"
     if altimg:
         attrs += f" altimg={quoteattr(altimg)}"
     return ml.replace("<math ", f"<math{attrs} ", 1)
