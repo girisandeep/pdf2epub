@@ -1,0 +1,38 @@
+name: A PDF converts badly
+description: Wrong reading order, missing text, broken tables or equations, or anything else that looks off.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for helping. Issues are public, so please don't attach private, confidential or copyrighted PDFs. A link, or a single page you're allowed to share, is ideal.
+  - type: textarea
+    id: pdf
+    attributes:
+      label: Which PDF?
+      description: A link (arXiv, for example) or an attached page. If you can't share it, describe the layout.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong, and on which page?
+      description: A screenshot of the result helps a lot.
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command you ran
+      placeholder: pdf2epub paper.pdf -o paper.epub
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `pdf2epub --version`, or "website" if you used convertpdftobook.com
+    validations:
+      required: true
+  - type: input
+    id: reader
+    attributes:
+      label: Where are you reading it?
+      placeholder: Kindle Paperwhite, Kobo, Apple Books...

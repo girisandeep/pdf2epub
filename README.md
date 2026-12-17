@@ -161,6 +161,10 @@ Reproduce with `python tests/benchmark.py --tools pdf2epub calibre` (requires Ca
 pymupdf4llm, but neither produces EPUB: their output goes through a minimal wrapper of ours that loses images and tables,
 so those scores are not a fair comparison and are not listed here.
 
+## Found a PDF it gets wrong?
+
+Please [report it](https://github.com/girisandeep/pdf2epub/issues/new?template=bad-conversion.yml) with a link to the PDF. Those reports are the most useful contribution you can make.
+
 ## Known limits
 
 * Display equations are images by default (not MathML); use `--ml --mathml` for reflowable MathML where the formula model is confident. Inline math is styled text.
