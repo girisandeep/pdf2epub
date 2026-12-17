@@ -1096,5 +1096,9 @@ def extract_page(doc: pymupdf.Document, pno: int, *, with_images: bool = True,
         except Exception as e:
             log.warning("hybrid OCR failed on page %d: %s", pno + 1, e)
 
+    if pd.ocr and images:
+        img_boxes = [i.bbox for i in images]
+        lines = [l for l in lines if not any(_inside(l.bbox, ib, 0.4) for ib in img_boxes)]
+
     pd.lines, pd.images, pd.tables = lines, images, tables
     return pd
