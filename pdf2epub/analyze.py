@@ -23,6 +23,7 @@ _NAKED_LIST_HEADING = re.compile(
     r"|voci correlate|enlaces externos|liens externes|weblinks)$", re.I)
 _MC_ANSWER = re.compile(r"^\s*\([A-Za-z]\)\s")
 FN_SYMBOLS = "*†‡§¶∗⋆★"
+_AUTHOR_MARKERS = set("*∗†‡§¶♣♠♢♦♡♥⋆★♯♭♮")
 _LATEX_TOC_JUNK = re.compile(r"bold0mu\s+mumu\s+\d{4}/\d{2}/\d{2}\s+ver:\s+[\d.]+\s+\w+\s+package")
 FN_MARK_RE = re.compile(rf"^\s*(\d{{1,3}}|[{FN_SYMBOLS}])(?=[\s)\]]|\.\D|\.$|$)")
 FN_SUP_RE = re.compile(rf"^(\d{{1,3}}|[{FN_SYMBOLS}])$")
@@ -861,8 +862,8 @@ def classify_headings(blocks: list[Block], toc: list, st: DocStats, c: Counters)
                 continue
             if _MC_ANSWER.match(t):
                 continue
-            if any(s.sup and s.text.strip() in ("*", "∗", "†", "‡", "§")
-                   for l in b.lines for s in l.spans):
+            if any(s.sup and set(s.text.strip()) <= _AUTHOR_MARKERS
+                   for l in b.lines for s in l.spans if s.text.strip()):
                 continue
             if size >= body * 1.12:
                 keys[(size, bold, False)].append(b)
