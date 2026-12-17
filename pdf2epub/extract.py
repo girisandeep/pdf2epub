@@ -783,12 +783,13 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
                     continue
         eq_no = ""
         if eq_num_ids:
-            num_m = next(m for m in members if id(m) in eq_num_ids)
-            raw = num_m.text.strip()
-            if raw.startswith("(") and raw.endswith(")"):
-                eq_no = raw
-            else:
-                eq_no = f"({raw.strip('() ')})"
+            nums = []
+            for m in sorted(members, key=lambda m: m.y0):
+                if id(m) not in eq_num_ids:
+                    continue
+                raw = m.text.strip()
+                nums.append(raw if raw.startswith("(") and raw.endswith(")") else f"({raw.strip('() ')})")
+            eq_no = ", ".join(nums)
         content = [m for m in members if id(m) not in eq_num_ids]
         if content:
             cb = [min(m.x0 for m in content), min(m.y0 for m in content),

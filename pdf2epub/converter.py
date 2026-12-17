@@ -557,11 +557,13 @@ def _build_xref_targets(blocks: list[Block], chapters: list[dict], ctx: RenderCt
         if b.kind == "image" and b.image and b.image.kind == "equation":
             eqno = b.image.eq_number or equation_number(b.image.alt or "")
             if eqno:
-                num = eqno.strip("()")
                 xid += 1
                 b.anchor = b.anchor or f"xref{xid}"
-                ctx.xref_targets.setdefault(f"equation {num}", (file, b.anchor))
-                ctx.xref_targets.setdefault(f"eq {num}", (file, b.anchor))
+                for part in eqno.split(","):
+                    num = part.strip().strip("()")
+                    if num:
+                        ctx.xref_targets.setdefault(f"equation {num}", (file, b.anchor))
+                        ctx.xref_targets.setdefault(f"eq {num}", (file, b.anchor))
 
         # --- algorithms (from first line or caption) ---
         if b.kind == "algorithm" and b.lines:
