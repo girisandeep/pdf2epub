@@ -869,7 +869,14 @@ def convert(src: str, dst: Optional[str] = None, options: Optional[ConversionOpt
                     title = cand
                     break
     title = title or os.path.splitext(os.path.basename(src))[0]
-    sample = " ".join(b.text for b in blocks[:200] if b.kind == "para")
+    _mpl_meta = doc.metadata or {}
+    _is_mpl = "matplotlib" in (_mpl_meta.get("creator", "") + _mpl_meta.get("producer", "")).lower()
+    if _is_mpl:
+        _GARBLE = {chr(c) for c in range(0xA0, 0x100) if c not in (0xA0, 0xAD, 0xB0, 0xB7, 0xD7, 0xF7)}
+        sample = " ".join("".join(ch for ch in b.text if ch not in _GARBLE)
+                           for b in blocks[:200] if b.kind == "para")
+    else:
+        sample = " ".join(b.text for b in blocks[:200] if b.kind == "para")
     lang = opts.language
     if not lang:
         try:

@@ -19,6 +19,13 @@ _BOLD = re.compile(r"bold|black|heavy|semibold|demi|extrabold", re.I)
 _ITALIC = re.compile(r"italic|oblique|ital\b|slanted", re.I)
 _MONO = re.compile(r"mono|courier|consolas|menlo|typewriter|lucida console|inconsolata|fixed|cmtt|source code", re.I)
 
+_CM_FONT_RE = re.compile(r"^Cm[a-z]+\d", re.I)
+_GARBLE_CHARS = frozenset(
+    chr(c) for c in range(0xA0, 0x100)
+    if c not in (0xA0, 0xAD, 0xB0, 0xB7, 0xD7, 0xF7)
+)
+_AXIS_LABEL_RE = re.compile(r"^[\d\s.,\-−+eE]+$")
+
 
 def _overlap(a, b) -> float:
     w = min(a[2], b[2]) - max(a[0], b[0])
@@ -955,6 +962,20 @@ def _assign_labels(lines: list[Line], regions) -> None:
         if best is not None:
             l.ml_label, l.ml_id = best.label, best.id
 
+def _line_has_cm_garble(line: Line) -> bool:
+    for sp in line.spans:
+        if sp.font and _CM_FONT_RE.match(sp.font):
+            if any(ch in _GARBLE_CHARS for ch in sp.text):
+                return True
+    return False
+
+
+def _line_cm_fraction(line: Line) -> float:
+    cm_chars = sum(len(sp.text) for sp in line.spans if sp.font and _CM_FONT_RE.match(sp.font))
+    total = sum(len(sp.text) for sp in line.spans)
+    return cm_chars / total if total else 0.0
+
+
 # ------------------------------------------------------------------------- main
 def extract_page(doc: pymupdf.Document, pno: int, *, with_images: bool = True,
                  ocr: Optional[OcrEngine] = None, ocr_mode: str = "auto", body_size: float = 10.0,
@@ -1023,11 +1044,41 @@ def extract_page(doc: pymupdf.Document, pno: int, *, with_images: bool = True,
         _attach_links(page, lines)
     if regions is not None and not pd.ocr and with_images:
         images += _ml_formulas_figures(page, regions, lines, images, tables, body_size)
+    _meta = doc.metadata or {}
+    _is_mpl = "matplotlib" in (_meta.get("creator", "") + _meta.get("producer", "")).lower()
+    has_cm_garble = _is_mpl and not pd.ocr and sum(1 for l in lines if _line_has_cm_garble(l)) >= 2
     if with_images:
         images += _vector_figures(page, lines, tables, images)        # heuristics catch what the model missed
         if equations and not pd.ocr:
             images += _display_math(page, lines, body_size)
     if regions is not None and not pd.ocr:
         _assign_labels(lines, regions)
+    if has_cm_garble and not pd.ocr and with_images:
+        lines[:] = [l for l in lines if not (_line_has_cm_garble(l) or _line_cm_fraction(l) > 0.5)]
+        fig_imgs = [i for i in images if i.kind in ("figure", "equation")]
+        if fig_imgs:
+            def _is_chart_label(l: Line) -> bool:
+                t = l.text.strip()
+                if len(t) > 20:
+                    return False
+                near = any(i.y0 - 2 * l.height <= l.y0 <= i.y1 + 2 * l.height
+                           and i.x0 - 2 * l.height <= l.x0 <= i.x1 + 2 * l.height
+                           for i in fig_imgs)
+                if not near:
+                    return False
+                if _AXIS_LABEL_RE.match(t) and len(t) <= 12:
+                    return True
+                if len(t) <= 2 and not t[0].isupper():
+                    return True
+                return False
+            lines[:] = [l for l in lines if not _is_chart_label(l)]
+        if fig_imgs and tables:
+            def _is_chart_table(t) -> bool:
+                cells = [c.strip() for row in t.rows for c in row if c.strip()]
+                if not cells:
+                    return False
+                num = sum(1 for c in cells if re.fullmatch(r"[\d\s.,\-−+eE]+", c))
+                return num / len(cells) >= 0.6
+            tables = [t for t in tables if not _is_chart_table(t)]
     pd.lines, pd.images, pd.tables = lines, images, tables
     return pd
