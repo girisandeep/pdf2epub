@@ -51,6 +51,7 @@ sup, sub { line-height: 0; }
   hr { border-top-color: #555; }
   a { color: #6cb4ee; }
   img { opacity: .92; }
+  img.equation { filter: invert(1) hue-rotate(180deg); opacity: .88; }
 }
 @media (max-width: 600px) {
   body { margin: 3%; }
