@@ -42,6 +42,18 @@ def _inside(inner, outer, frac=0.6) -> bool:
     return a > 0 and _overlap(inner, outer) / a >= frac
 
 
+def _snap_ocr_size(size: float, med: float) -> float:
+    """Snap OCR box height to a size class, preserving heading/body distinction."""
+    if size > 2.0 * med:
+        return med * 1.5
+    ratio = size / med
+    if ratio >= 1.15:
+        return med * 1.3
+    if ratio >= 0.7:
+        return med
+    return size
+
+
 # --------------------------------------------------------------------------- OCR
 class OcrEngine:
     """Tesseract (via PyMuPDF) if present, else RapidOCR (pure pip), else none."""
@@ -93,17 +105,12 @@ class OcrEngine:
             h = bb[3] - bb[1]
             sp = Span(clean(text), max(h * 0.78, 4.0), bb, origin_y=bb[3] - h * 0.2)
             out.append(Line(bbox=bb, page=page.number, spans=[sp], ocr=True))
-        # box heights jitter with ascenders/descenders: snap near-median sizes to the median
-        # OCR has no font info so sizes beyond 2× median are noise, not real headings
         if out:
             sizes = sorted(l.spans[0].size for l in out)
             med = sizes[len(sizes) // 2]
             for l in out:
                 sp = l.spans[0]
-                if 0.72 * med <= sp.size <= 1.3 * med:
-                    sp.size = med
-                elif sp.size > 2.0 * med:
-                    sp.size = med * 1.3
+                sp.size = _snap_ocr_size(sp.size, med)
         return out
 
 

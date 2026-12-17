@@ -562,6 +562,52 @@ def _ml_heading_level(b: Block, key_level: dict) -> int | None:
 NON_HEADING_LABELS = {"list_item", "caption", "footnote", "formula", "code", "table"}
 
 
+def _ocr_size_heading_fallback(blocks: list[Block], c: Counters) -> None:
+    """Promote OCR blocks with clearly larger font size to headings."""
+    body_sizes = [l.size for b in blocks if b.kind == "para" for l in b.lines if l.ocr]
+    if not body_sizes:
+        return
+    body = sorted(body_sizes)[len(body_sizes) // 2]
+    keys: dict[tuple, list[Block]] = defaultdict(list)
+    total = max(len([b for b in blocks if b.kind == "para"]), 1)
+    for b in blocks:
+        if b.kind != "para" or not _candidate(b):
+            continue
+        if not any(l.ocr for l in b.lines):
+            continue
+        size, bold = _bkey(b)
+        if size < body * 1.12:
+            continue
+        t = b.text.strip()
+        if _looks_like_equation(t):
+            continue
+        if CAPTION_RE.match(t) and size <= body * 1.25:
+            continue
+        if t.rstrip().endswith(("-", "\xad")):
+            continue
+        if not any(ch.isalpha() for ch in t):
+            continue
+        keys[(size, bold, False)].append(b)
+    accepted = []
+    for k, bs in keys.items():
+        if len(bs) <= max(0.2 * total, 3) or k[0] >= body * 1.4:
+            if k[0] <= body * 1.05 and len(bs) > 0.12 * total:
+                continue
+            accepted.append(k)
+    accepted.sort(key=lambda k: (-round(k[0]), not k[1], k[2]))
+    levels = {k: min(i + 1, 4) for i, k in enumerate(accepted)}
+    for k in accepted:
+        for b in keys[k]:
+            ts = b.text.strip()
+            if ts.rstrip().endswith((".", "?", "!", ",", ";")):
+                continue
+            if len(ts) > 80 or len(ts.split()) > 10:
+                continue
+            if CAPTION_RE.match(ts):
+                continue
+            b.kind, b.level, b.marker = "heading", levels[k], None
+
+
 def _numbered_section_fallback(blocks: list[Block]) -> None:
     """Promote numbered section paragraphs when the primary classifier missed them.
 
@@ -667,6 +713,8 @@ def _classify_with_layout(blocks: list[Block], c: Counters) -> list[Block]:
             b.kind, b.level, b.marker = "heading", v.most_common(1)[0][0], None
             extra += 1
     _numbered_section_fallback(blocks)
+    if not any(b.kind == "heading" for b in blocks):
+        _ocr_size_heading_fallback(blocks, c)
     c.heading_source = "layout-model"
     c.headings = sum(1 for b in blocks if b.kind == "heading")
     return blocks
@@ -851,10 +899,13 @@ def classify_headings(blocks: list[Block], toc: list, st: DocStats, c: Counters)
         keys: dict[tuple, list[Block]] = defaultdict(list)
         total = max(len([b for b in blocks if b.kind == "para"]), 1)
         for b in cands:
-            if any(l.ocr for l in b.lines):
-                continue
+            is_ocr = any(l.ocr for l in b.lines)
             size, bold = _bkey(b)
+            if is_ocr and size < body * 1.12:
+                continue
             t = b.text
+            if is_ocr and _looks_like_equation(t):
+                continue
             if CAPTION_RE.match(t) and size <= body * 1.25:
                 continue
             if t.rstrip().endswith(("-", "­")):
@@ -883,6 +934,14 @@ def classify_headings(blocks: list[Block], toc: list, st: DocStats, c: Counters)
         levels = {k: min(i + 1, 4) for i, k in enumerate(accepted)}
         for k in accepted:
             for b in keys[k]:
+                ts = b.text.strip()
+                if any(l.ocr for l in b.lines):
+                    if ts.rstrip().endswith((".", "?", "!", ",", ";")):
+                        continue
+                    if len(ts) > 80 or len(ts.split()) > 10:
+                        continue
+                    if CAPTION_RE.match(ts):
+                        continue
                 mark(b, levels[k])
     if not used_toc:
         _numbered_section_fallback(blocks)
