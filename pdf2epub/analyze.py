@@ -12,6 +12,8 @@ from .text import BULLETS, TERMINAL, list_marker, norm_key, norm_title
 
 CAPTION_RE = re.compile(r"^\s*(fig(?:ure)?s?\.?|table|tab\.|chart|diagram|photo|plate|scheme|listing|exhibit)"
                         r"\s*[\dIVXA-Z]+[.:)\s\-–—]", re.I)
+_CAPTION_LABEL = re.compile(r"^\s*(fig(?:ure)?s?\.?|table|tab\.|chart|diagram|photo|plate|scheme|listing|exhibit)"
+                            r"\s*[\dIVXA-Z]+\s*[:.)–—]", re.I)
 PAGE_NUM_RE = re.compile(r"^\s*(page\s+)?[-–—\s]*(\d{1,5}|[ivxlc]{1,7})[-–—\s]*(of\s+\d+|/\s*\d+)?\s*$", re.I)
 TOC_LINE_RE = re.compile(r"^(?P<t>.*?\S)\s*(?:\.[\s.]{2,}|·{2,}|…+|\s{2,})\s*(?P<n>\d{1,4}|[ivxlc]{1,6})\s*$", re.I)
 INDEX_ENTRY_RE = re.compile(r"^(.{2,50}?)\s+(\d{1,4}(?:[,–-]\s*\d{1,4})*)$")
@@ -914,7 +916,7 @@ def _try_merge(p: Block, b: Block, c: Counters) -> bool:
     lower = _starts_lower(b.text)
     if CAPTION_RE.match(b.text):
         return False
-    if CAPTION_RE.match(p.text) and len(p.text) < 60 and not (hy and lower):
+    if CAPTION_RE.match(p.text) and (_CAPTION_LABEL.match(p.text) or len(p.text) < 60) and not (hy and lower):
         return False
     cont_term = pend.endswith((")", "]"))
     if pl_bold != nl_bold and not (lower and (not term or cont_term)):
