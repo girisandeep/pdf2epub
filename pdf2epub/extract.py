@@ -708,6 +708,20 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
             continue
         if sum(len(m.text.strip()) for m in members) <= 2:
             continue                                # lone glyphs are figure labels, not equations
+        # narrow single-member after a full-width prose line = sentence continuation, not display eq
+        if len(members) == 1 and members[0].width < 0.25 * text_w:
+            m0 = members[0]
+            prev = None
+            for l in lines:
+                if id(l) in taken:
+                    continue
+                if l.y1 <= m0.y0 + 2 and l.x0 < m0.x1 and l.x1 > m0.x0:
+                    if prev is None or l.y1 > prev.y1:
+                        prev = l
+            if prev and prev.width > 0.85 * text_w and m0.y0 - prev.y1 < 2.5 * m0.size:
+                pt = prev.text.rstrip()
+                if pt and pt[-1] not in ".!?;:":
+                    continue
         bbox = (b[0], b[1], b[2], b[3])
         clip = pymupdf.Rect(b[0] - 2, b[1] - 2, b[2] + 2, b[3] + 2) & page.rect
         pix = page.get_pixmap(clip=clip, dpi=220, colorspace=pymupdf.csRGB)
