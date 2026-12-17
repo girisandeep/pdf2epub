@@ -21,6 +21,7 @@ _NAKED_LIST_HEADING = re.compile(
     r"^(see also|related|external links|further reading|related articles"
     r"|related pages|related topics|voir aussi|siehe auch|véase también"
     r"|voci correlate|enlaces externos|liens externes|weblinks)$", re.I)
+_MC_ANSWER = re.compile(r"^\s*\([A-Za-z]\)\s")
 FN_SYMBOLS = "*†‡§¶∗⋆★"
 _LATEX_TOC_JUNK = re.compile(r"bold0mu\s+mumu\s+\d{4}/\d{2}/\d{2}\s+ver:\s+[\d.]+\s+\w+\s+package")
 FN_MARK_RE = re.compile(rf"^\s*(\d{{1,3}}|[{FN_SYMBOLS}])(?=[\s)\]]|\.\D|\.$|$)")
@@ -800,6 +801,8 @@ def classify_headings(blocks: list[Block], toc: list, st: DocStats, c: Counters)
                             continue
                         if CAPTION_RE.match(ts):
                             continue
+                        if _MC_ANSWER.match(ts):
+                            continue
                         last_w = ts.rstrip().rsplit(None, 1)[-1].lower() if ts.strip() else ""
                         if last_w in ("a", "an", "the", "of", "to", "in", "for",
                                       "and", "or", "but", "with", "by", "on", "at",
@@ -829,6 +832,8 @@ def classify_headings(blocks: list[Block], toc: list, st: DocStats, c: Counters)
             if not any(c.isalpha() for c in t):
                 continue
             if TOC_LINE_RE.match(t.strip()):
+                continue
+            if _MC_ANSWER.match(t):
                 continue
             if size >= body * 1.12:
                 keys[(size, bold, False)].append(b)
