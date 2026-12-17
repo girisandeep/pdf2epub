@@ -555,7 +555,7 @@ def _build_xref_targets(blocks: list[Block], chapters: list[dict], ctx: RenderCt
 
         # --- equations (from equation number in alt text) ---
         if b.kind == "image" and b.image and b.image.kind == "equation":
-            eqno = equation_number(b.image.alt or "")
+            eqno = b.image.eq_number or equation_number(b.image.alt or "")
             if eqno:
                 num = eqno.strip("()")
                 xid += 1
