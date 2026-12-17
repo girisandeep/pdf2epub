@@ -393,6 +393,8 @@ def _ruled_tables(page: pymupdf.Page, words, area: float) -> list[TableItem]:
 
 def _extract_tables(page: pymupdf.Page, area: float, tp=None, ndrawings: int = -1) -> list[TableItem]:
     out: list[TableItem] = []
+    if ndrawings > 10000:
+        return out
     words = page.get_text("words", textpage=tp)
     try:
         found = page.find_tables()

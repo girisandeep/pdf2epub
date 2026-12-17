@@ -520,12 +520,23 @@ def render_blocks(blocks: list[Block], ctx: RenderCtx, *, heading_id,
             last_page = b.page
         k = b.kind
         if k == "heading":
-            text = escape(b.synthetic_text) if b.synthetic_text is not None else \
-                inline_html(b.lines, ctx, strip_bold=True)
+            h_sink: list[FootnoteDef] = []
+            if b.synthetic_text is not None:
+                inline_html(b.lines, ctx, strip_bold=True, footnote_sink=h_sink)
+                text = escape(b.synthetic_text)
+                for fn in h_sink:
+                    link = (f'<a epub:type="noteref" role="doc-noteref" id="r{fn.id}" '
+                            f'href="#{fn.id}"><sup>{escape(fn.marker)}</sup></a>')
+                    esc = escape(fn.marker)
+                    text = text.replace(esc, link, 1) if esc in text else text + link
+            else:
+                text = inline_html(b.lines, ctx, strip_bold=True, footnote_sink=h_sink)
             if not text:
                 i += 1; continue
             hid = heading_id(b)
             html.append(f'<h{b.level} id="{hid}">{text}</h{b.level}>')
+            for fn in h_sink:
+                html.append(_fn_aside(fn, ctx))
         elif k == "para":
             _collapsed_eq_frag = False
             sink: list[FootnoteDef] = []
