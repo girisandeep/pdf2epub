@@ -653,6 +653,9 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
             return False
         if re.fullmatch(r"[\d\s.,\-−]+", _txt):
             return False
+        _vis = [s for s in l.spans if s.text.strip()]
+        if _vis and all(s.mono for s in _vis):
+            return False
         if l.width > 0.88 * text_w and not (share >= 0.6 and words <= 2):
             return False                       # full-measure lines are prose with inline math
         ok_words = words <= 2 or (words <= 4 and share >= 0.35)
