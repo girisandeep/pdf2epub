@@ -642,7 +642,12 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
 
     def mathy(l: Line) -> bool:
         share, words, rel, scripts = _math_profile(l)
-        if len(l.text.strip()) > 160:
+        _txt = l.text.strip()
+        if re.fullmatch(r"\d+\.?\d*\s*×\s*10\d+", _txt):
+            return False
+        if re.fullmatch(r"[a-z]?\[[A-Z]{2,}\+?\d{2,}\]", _txt):
+            return False
+        if len(_txt) > 160:
             return False
         if l.width > 0.88 * text_w and not (share >= 0.6 and words <= 2):
             return False                       # full-measure lines are prose with inline math
@@ -698,6 +703,14 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
                 above = l.y1 < b[1]
                 if (near and inside_x and (short or share >= 0.3) and not (above and share == 0)) \
                         or number or (near and cont):
+                    if short and above and share < 0.3:
+                        on_prose = any(
+                            ol.width > 0.8 * text_w
+                            and min(l.y1, ol.y1) - max(l.y0, ol.y0) > 0.4 * l.height
+                            for ol in lines if ol not in members and id(ol) not in taken
+                        )
+                        if on_prose:
+                            continue
                     members.append(l)
                     b[:] = [min(b[0], l.x0), min(b[1], l.y0), max(b[2], l.x1), max(b[3], l.y1)]
         if any(id(m) in taken for m in members):
