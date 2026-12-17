@@ -724,6 +724,7 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
     for c, b in zip(clusters, boxes):
         members = list(c)
         eq_num_ids: set[int] = set()
+        content_x1 = b[2]
         for _ in range(2):                          # absorb fraction pieces, limits, equation numbers
             for l in lines:
                 if l in members or id(l) in taken:
@@ -732,7 +733,7 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
                 near = b[1] - 1.1 * l.size <= cy <= b[3] + 1.1 * l.size
                 inside_x = l.x0 >= b[0] - max(body / 2, 5) and l.x1 <= b[2] + 2
                 short = len(l.text.strip()) <= 10
-                number = bool(_EQ_NUMBER.match(l.text.strip())) and l.x0 >= b[2] - 5 \
+                number = bool(_EQ_NUMBER.match(l.text.strip())) and l.x0 >= content_x1 - 5 \
                     and min(l.y1, b[3]) - max(l.y0, b[1]) > 0.4 * l.height
                 share = _math_profile(l)[0]
                 _first = l.text.lstrip()[:1]
