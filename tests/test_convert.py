@@ -27,6 +27,7 @@ def pdfs(tmp_path_factory):
     make_pdfs.multi_author(str(d / "multi_author.pdf"))
     make_pdfs.symbol_footnotes(str(d / "symbol_footnotes.pdf"))
     make_pdfs.description_fallback(str(d / "description_fallback.pdf"))
+    make_pdfs.equation_prose(str(d / "equation_prose.pdf"))
     return d
 
 
@@ -137,6 +138,26 @@ def test_display_equation_becomes_image_with_alt(pdfs):
     paras = [" ".join(p.itertext()) for p in chapters[0].xpath("//x:p", namespaces=NS)]
     assert len(paras) == 2 and paras[0].endswith("as follows:") and paras[1].startswith("where x and y")
     assert not chapters[0].xpath("//x:sup|//x:sub", namespaces=NS)      # no script soup left in the text
+
+
+def test_equation_prose_barrier_and_inline_scripts(pdfs):
+    """Text must not merge across a display equation, and prose with inline scripts stays as text."""
+    rep, chapters, z = run(pdfs, "equation_prose", cover="off")
+    ch = chapters[0]
+    eq = ch.xpath("//x:img[@class='equation']", namespaces=NS)
+    assert len(eq) >= 1
+    paras = [" ".join(p.itertext()) for p in ch.xpath("//x:p", namespaces=NS)]
+    pre = [p for p in paras if "following form" in p]
+    post = [p for p in paras if "partition function" in p]
+    assert pre, "paragraph before equation missing"
+    assert post, "paragraph after equation missing"
+    assert pre[0] != post[0], "pre-equation and post-equation text must not be merged"
+    inline = [p for p in paras if "where" in p.lower() and "constant" in p.lower()]
+    assert inline, "inline prose with scripts should stay as text, not become an equation image"
+    for img in eq:
+        alt = img.get("alt", "")
+        assert "constant" not in alt, f"prose 'constant' should not be in equation alt: {alt}"
+        assert "scale" not in alt.lower(), f"prose 'scale' should not be in equation alt: {alt}"
 
 
 def test_ml_layout_regions_drive_structure(pdfs, monkeypatch):

@@ -170,7 +170,6 @@ Please [report it](https://github.com/girisandeep/pdf2epub/issues/new?template=b
 ## Known limits
 
 * Display equations are images by default (not MathML); use `--ml --mathml` for reflowable MathML where the formula model is confident. Inline math is styled text.
-* In math-heavy papers a display equation can land after the paragraph it belongs in, or take part of the next line with it.
 * Tables without any ruling lines and with no multi-line cells are not detected and stay as text.
 * Reading order for heavily irregular layouts (magazines, sidebars) is a best effort.
 * OCR quality depends on the engine; install Tesseract for the best results.

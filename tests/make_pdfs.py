@@ -157,7 +157,7 @@ if __name__ == "__main__":
     book(f"{out}/book.pdf"); two_column(f"{out}/twocol.pdf"); hyphenated(f"{out}/hyphen.pdf"); footnotes(f"{out}/footnotes.pdf")
     equations(f"{out}/equations.pdf"); crossrefs(f"{out}/crossrefs.pdf")
     bibliography(f"{out}/bibliography.pdf"); algorithm(f"{out}/algorithm.pdf")
-    symbol_footnotes(f"{out}/symbol_footnotes.pdf")
+    symbol_footnotes(f"{out}/symbol_footnotes.pdf"); equation_prose(f"{out}/equation_prose.pdf")
 
 
 def equations(path: str) -> None:
@@ -332,4 +332,86 @@ def description_fallback(path: str) -> None:
     c.drawString(72, 545, "2  Background")
     c.setFont("Times-Roman", 11)
     c.drawString(72, 525, LOREM)
+    c.save()
+
+
+def equation_prose(path: str) -> None:
+    """Equation between paragraphs: text must not merge across it, and prose with scripts must not become images."""
+    c = canvas.Canvas(path, pagesize=letter)
+
+    # --- Paragraph before equation ---
+    c.setFont("Times-Roman", 12)
+    y = 700
+    for ln in ["The optimal solution to the constrained reward maximisation objective takes the",
+               "following form:"]:
+        c.drawString(72, y, ln); y -= 15
+
+    # --- Display equation (centered, with fraction and scripts) ---
+    y -= 25
+    x = 200
+    c.setFont("Times-Italic", 12)
+    c.drawString(x, y, "f"); x += c.stringWidth("f", "Times-Italic", 12)
+    c.setFont("Times-Roman", 12)
+    c.drawString(x, y, "("); x += c.stringWidth("(", "Times-Roman", 12)
+    c.setFont("Times-Italic", 12)
+    c.drawString(x, y, "x"); x += c.stringWidth("x", "Times-Italic", 12)
+    c.setFont("Times-Roman", 12)
+    c.drawString(x, y, ") = "); x += c.stringWidth(") = ", "Times-Roman", 12)
+    # fraction: 1/Z(x) — small numerator above, denominator below
+    c.setFont("Times-Roman", 8)
+    c.drawString(x, y + 7, "1")
+    c.setFont("Times-Italic", 8)
+    c.drawString(x, y - 5, "Z"); x2 = x + c.stringWidth("Z", "Times-Italic", 8)
+    c.setFont("Times-Roman", 8)
+    c.drawString(x2, y - 5, "("); x2 += c.stringWidth("(", "Times-Roman", 8)
+    c.setFont("Times-Italic", 8)
+    c.drawString(x2, y - 5, "x"); x2 += c.stringWidth("x", "Times-Italic", 8)
+    c.setFont("Times-Roman", 8)
+    c.drawString(x2, y - 5, ")"); x2 += c.stringWidth(")", "Times-Roman", 8)
+    x = x2 + 4
+    c.setFont("Times-Roman", 12)
+    c.drawString(x, y, " exp("); x += c.stringWidth(" exp(", "Times-Roman", 12)
+    c.setFont("Times-Italic", 12)
+    c.drawString(x, y, "r"); x += c.stringWidth("r", "Times-Italic", 12)
+    c.setFont("Times-Roman", 12)
+    c.drawString(x, y, ")"); x += c.stringWidth(")", "Times-Roman", 12)
+    # equation number
+    c.drawString(500, y, "(1)")
+
+    # --- "where" paragraph after equation ---
+    y -= 30
+    c.setFont("Times-Roman", 12)
+    c.drawString(72, y, "where ")
+    x = 72 + c.stringWidth("where ", "Times-Roman", 12)
+    c.setFont("Times-Italic", 12)
+    c.drawString(x, y, "Z"); x += c.stringWidth("Z", "Times-Italic", 12)
+    c.setFont("Times-Roman", 12)
+    c.drawString(x, y, "(")
+    x += c.stringWidth("(", "Times-Roman", 12)
+    c.setFont("Times-Italic", 12)
+    c.drawString(x, y, "x"); x += c.stringWidth("x", "Times-Italic", 12)
+    c.setFont("Times-Roman", 12)
+    rest = ") is the partition function and controls the normalisation of the distribution."
+    c.drawString(x, y, rest)
+
+    # --- Prose with inline subscript (must NOT become an equation image) ---
+    y -= 40
+    c.setFont("Times-Roman", 12)
+    c.drawString(72, y, "We scale the update by ")
+    x = 72 + c.stringWidth("We scale the update by ", "Times-Roman", 12)
+    c.setFont("Symbol", 12)
+    c.drawString(x, y, "a"); x += c.stringWidth("a", "Symbol", 12)  # alpha
+    c.setFont("Times-Roman", 12)
+    c.drawString(x, y, "/")
+    x += c.stringWidth("/", "Times-Roman", 12)
+    c.setFont("Times-Italic", 12)
+    c.drawString(x, y, "r"); x += c.stringWidth("r", "Times-Italic", 12)
+    c.setFont("Times-Roman", 12)
+    c.drawString(x, y, ", where ")
+    x += c.stringWidth(", where ", "Times-Roman", 12)
+    c.setFont("Symbol", 12)
+    c.drawString(x, y, "a"); x += c.stringWidth("a", "Symbol", 12)
+    c.setFont("Times-Roman", 12)
+    c.drawString(x, y, " is a constant. This scaling reduces the need to retune hyperparameters.")
+
     c.save()

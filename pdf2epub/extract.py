@@ -650,11 +650,15 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
         narrow = l.width < max(0.5 * text_w, 150)
         has_italic = any(s.italic for s in l.spans if s.text.strip())
         no_mono = not any(s.mono for s in l.spans if s.text.strip())
+        _low = l.text.lower()
         prose = any(w in {"where", "then", "that", "which", "since", "into", "from",
                          "with", "hence", "thus", "when", "while", "after", "before",
                          "also", "both", "each", "even", "only", "just", "some", "such",
-                         "image", "using", "between", "other", "given", "based"}
-                    for w in re.findall(r"[a-z]{3,}", l.text.lower()))
+                         "image", "using", "between", "other", "given", "based",
+                         "and", "the", "therefore", "follows", "however", "this",
+                         "these", "those", "note", "here", "above", "below"}
+                    for w in re.findall(r"[a-z]{3,}", _low)) \
+              or bool(re.search(r"\bof\b|\bis\b|\bit\b|\ban\b", _low))
         if ok_words and narrow and not prose and ((scripts and share >= 0.2) or (rel and has_italic and no_mono)):
             return True
         return ok_words and ((share >= 0.4) or (not prose and rel and (scripts or share >= 0.15)))
