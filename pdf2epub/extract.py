@@ -289,6 +289,16 @@ def _attach_links(page: pymupdf.Page, lines: list[Line]) -> None:
                     s.href = lk["uri"]
 
 
+def _ocr_lines_to_words(lines: list[Line]) -> list[tuple]:
+    """Convert raw (pre-merge) OCR lines into PyMuPDF word-tuple format."""
+    words = []
+    for li, ln in enumerate(lines):
+        text = ln.text.strip()
+        if text:
+            words.append((ln.x0, ln.y0, ln.x1, ln.y1, text, 0, li, 0))
+    return words
+
+
 # ------------------------------------------------------------------- tables
 def _cell_words(words, bbox):
     x0, y0, x1, y1 = bbox
@@ -901,14 +911,15 @@ def _structured_table(page: pymupdf.Page, r, words) -> Optional[TableItem]:
                      nrows=spec["nrows"], ncols=spec["ncols"])
 
 
-def _ml_tables(page: pymupdf.Page, regions, tables: list[TableItem], area: float, tp=None) -> list[TableItem]:
+def _ml_tables(page: pymupdf.Page, regions, tables: list[TableItem], area: float,
+               tp=None, ocr_words: list | None = None) -> list[TableItem]:
     """Keep PyMuPDF tables the model agrees with; rebuild tables the model sees but PyMuPDF missed."""
     treg = [r for r in regions if r.label == "table" and r.score >= 0.5]
     words = None
     structured: list[TableItem] = []
     for r in treg:
         if r.table:
-            words = words or page.get_text("words", textpage=tp)
+            words = words or ocr_words or page.get_text("words", textpage=tp)
             t = _structured_table(page, r, words)
             if t is not None:
                 structured.append(t)
@@ -917,7 +928,6 @@ def _ml_tables(page: pymupdf.Page, regions, tables: list[TableItem], area: float
     kept = []
     for t in tables:
         agree = any(_overlap(t.bbox, r.bbox) > 0.3 * _area(t.bbox) for r in treg)
-        # drop a ruled "table" only when the model is confident the area is plain prose and sees no table
         prose = sum(_overlap(t.bbox, b) for b in textual) > 0.7 * _area(t.bbox)
         if agree or not prose:
             kept.append(t)
@@ -925,7 +935,7 @@ def _ml_tables(page: pymupdf.Page, regions, tables: list[TableItem], area: float
     for r in treg:
         if any(_overlap(t.bbox, r.bbox) > 0.3 * _area(r.bbox) for t in kept):
             continue
-        words = words or page.get_text("words", textpage=tp)
+        words = words or ocr_words or page.get_text("words", textpage=tp)
         grid = _grid_from_words(words, r.bbox)
         if grid and len(grid) >= 2 and max(len(row) for row in grid) >= 2:
             kept.append(TableItem(bbox=r.bbox, page=page.number, rows=grid))
@@ -1049,7 +1059,8 @@ def extract_page(doc: pymupdf.Document, pno: int, *, with_images: bool = True,
         ndrawings = 0
     tables = _extract_tables(page, page_area, tp, ndrawings=ndrawings)
     if regions is not None:
-        tables = _ml_tables(page, regions, tables, page_area, tp)
+        ocr_w = _ocr_lines_to_words(raw) if pd.ocr else None
+        tables = _ml_tables(page, regions, tables, page_area, tp, ocr_words=ocr_w)
         raw = _drop_furniture(raw, regions)
     if tables:
         raw = [l for l in raw if not any(_inside(l.bbox, t.bbox, 0.5) for t in tables)]
