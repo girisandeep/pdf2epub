@@ -432,3 +432,14 @@ def test_description_fallback(pdfs):
     assert desc, "dc:description missing — fallback should have used first body paragraph"
     assert "document formatting" in desc[0], f"expected body paragraph, got: {desc[0][:80]}"
     assert "permission" not in desc[0].lower(), "should have skipped copyright paragraph"
+
+
+def test_compact_eq_numbers():
+    from pdf2epub.render import _compact_eq_numbers
+
+    assert _compact_eq_numbers("(1)") == "(1)"
+    assert _compact_eq_numbers("(2), (3), (4)") == "(2)–(4)"
+    assert _compact_eq_numbers("(8), (9), (10), (11), (12)") == "(8)–(12)"
+    assert _compact_eq_numbers("(6), (7)") == "(6)–(7)"
+    assert _compact_eq_numbers("(1), (3)") == "(1), (3)"  # non-consecutive
+    assert _compact_eq_numbers("(1a)") == "(1a)"  # non-numeric
