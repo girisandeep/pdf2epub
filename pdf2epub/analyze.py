@@ -830,6 +830,9 @@ def classify_headings(blocks: list[Block], toc: list, st: DocStats, c: Counters)
                             continue
                         if _MC_ANSWER.match(ts):
                             continue
+                        if any(s.sup and set(s.text.strip()) <= _AUTHOR_MARKERS
+                               for l in b.lines for s in l.spans if s.text.strip()):
+                            continue
                         last_w = ts.rstrip().rsplit(None, 1)[-1].lower() if ts.strip() else ""
                         if last_w in ("a", "an", "the", "of", "to", "in", "for",
                                       "and", "or", "but", "with", "by", "on", "at",
