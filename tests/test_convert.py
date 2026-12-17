@@ -57,6 +57,8 @@ def test_book_structure(pdfs):
     assert "def hello():\n    print('hi')" in "".join(first.xpath("//x:pre//text()", namespaces=NS))
     cells = [c.strip() for c in first.xpath("//x:table//x:td//text()|//x:table//x:th//text()", namespaces=NS)]
     assert cells[:3] == ["Name", "Qty", "Price"] and "$3.50" in cells
+    num_cells = first.xpath("//x:table//x:td[@class='num']", namespaces=NS)
+    assert len(num_cells) >= 3  # Qty and Price columns should be right-aligned
     assert not re.search(r"A Synthetic Test Book|Page \d", " ".join(text(c) for c in chapters))  # running heads gone
 
 
