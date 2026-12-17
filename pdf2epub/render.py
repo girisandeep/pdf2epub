@@ -643,6 +643,8 @@ def render_blocks(blocks: list[Block], ctx: RenderCtx, *, heading_id,
                 cap = inline_html(b.caption, ctx) if b.caption else ""
                 if not cap and im.alt and CAPTION_RE.match(im.alt):
                     cap = escape(im.alt[:300].replace("�", ""))
+                    if ctx.xref_targets:
+                        cap = _insert_xrefs(cap, ctx)
                 alt = quoteattr((_plain(b.caption, ctx)[:200] if b.caption else (im.alt[:200] if im.alt else "Figure")).replace("�", ""))
                 fig = f'<img src="{href}" alt={alt} role="img"/>'
                 if cap:
