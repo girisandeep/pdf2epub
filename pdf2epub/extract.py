@@ -767,6 +767,9 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
             continue
         if sum(len(m.text.strip()) for m in members) <= 2:
             continue                                # lone glyphs are figure labels, not equations
+        cluster_w = b[2] - b[0]
+        if cluster_w < 2 * body:
+            continue                                # too narrow to be a display equation
         # narrow single-member after a full-width prose line = sentence continuation, not display eq
         if len(members) == 1 and members[0].width < 0.25 * text_w:
             m0 = members[0]
