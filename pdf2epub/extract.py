@@ -781,10 +781,6 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
                 pt = prev.text.rstrip()
                 if pt and pt[-1] not in ".!?;:":
                     continue
-        bbox = (b[0], b[1], b[2], b[3])
-        clip = pymupdf.Rect(b[0] - 2, b[1] - 2, b[2] + 2, b[3] + 2) & page.rect
-        pix = page.get_pixmap(clip=clip, dpi=220, colorspace=pymupdf.csRGB)
-        data = pix.tobytes("png")
         eq_no = ""
         if eq_num_ids:
             num_m = next(m for m in members if id(m) in eq_num_ids)
@@ -793,6 +789,16 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
                 eq_no = raw
             else:
                 eq_no = f"({raw.strip('() ')})"
+        content = [m for m in members if id(m) not in eq_num_ids]
+        if content:
+            cb = [min(m.x0 for m in content), min(m.y0 for m in content),
+                  max(m.x1 for m in content), max(m.y1 for m in content)]
+        else:
+            cb = b
+        bbox = (cb[0], cb[1], cb[2], cb[3])
+        clip = pymupdf.Rect(cb[0] - 2, cb[1] - 2, cb[2] + 2, cb[3] + 2) & page.rect
+        pix = page.get_pixmap(clip=clip, dpi=220, colorspace=pymupdf.csRGB)
+        data = pix.tobytes("png")
         alt = re.sub(r"\s+", " ", " ".join(m.text.strip() for m in sorted(members, key=lambda m: (round(m.y0 / 3), m.x0)) if id(m) not in eq_num_ids)).replace("\ufffd", "").strip()
         items.append(ImageItem(bbox=bbox, page=page.number, data=data, ext="png", px_w=pix.width, px_h=pix.height,
                                key=hashlib.sha1(data).hexdigest()[:16], kind="equation", alt=alt, eq_number=eq_no))
