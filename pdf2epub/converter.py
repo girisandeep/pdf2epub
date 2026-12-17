@@ -676,6 +676,11 @@ def _split_chapters(blocks: list[Block], opts: ConversionOptions, ctx: RenderCtx
             new("", None)
             chapters[-1]["cont"] = True
     chapters = [c for c in chapters if c["blocks"]]
+    for ci in range(len(chapters) - 1):
+        while chapters[ci]["blocks"] and chapters[ci]["blocks"][-1].kind == "heading":
+            orphan = chapters[ci]["blocks"].pop()
+            chapters[ci + 1]["blocks"].insert(0, orphan)
+    chapters = [c for c in chapters if c["blocks"]]
     merged: list[dict] = []
     for c in chapters:
         if merged and merged[-1]["chars"] < opts.min_chapter_chars and not c.get("cont"):
