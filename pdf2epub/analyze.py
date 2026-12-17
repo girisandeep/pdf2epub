@@ -861,6 +861,9 @@ def classify_headings(blocks: list[Block], toc: list, st: DocStats, c: Counters)
                 continue
             if _MC_ANSWER.match(t):
                 continue
+            if any(s.sup and s.text.strip() in ("*", "∗", "†", "‡", "§")
+                   for l in b.lines for s in l.spans):
+                continue
             if size >= body * 1.12:
                 keys[(size, bold, False)].append(b)
             elif size >= body * 0.95 and (bold or _is_caps(b)):
