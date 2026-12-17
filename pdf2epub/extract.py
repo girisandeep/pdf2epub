@@ -992,7 +992,7 @@ def extract_page(doc: pymupdf.Document, pno: int, *, with_images: bool = True,
     page_area = rect.width * rect.height
     covers = [i for i in images if _area(i.bbox) > 0.6 * page_area]
 
-    need_ocr = ocr_mode == "force" or (ocr_mode == "auto" and nchars < 15 and bool(covers))
+    need_ocr = ocr_mode == "force" or (ocr_mode in ("auto", "text") and nchars < 15 and bool(covers))
     if not need_ocr and ocr_mode == "auto" and bool(covers) and 15 <= nchars <= 300:
         all_text = " ".join(l.text for l in raw)
         words = re.findall(r"[a-zA-Z]{3,}", all_text)
