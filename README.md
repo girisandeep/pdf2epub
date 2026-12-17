@@ -3,7 +3,9 @@
 **Read PDFs on your e-reader without zooming.** pdf2epub works out the structure of each page (columns, headings,
 tables, figures, footnotes, equations) and rebuilds it as a real, reflowable EPUB 3 book. It runs on your own machine.
 
-![The same paper on a 6-inch screen: PDF page versus pdf2epub output](https://raw.githubusercontent.com/girisandeep/pdf2epub/main/docs/pdf-vs-epub.png)
+![The same paper on a Kindle: the PDF page with tiny text, and the pdf2epub EPUB with readable, reflowed text](https://raw.githubusercontent.com/girisandeep/pdf2epub/main/docs/kindle-pdf-vs-epub.jpg)
+
+*The same paper on the same Kindle. [Direct Preference Optimization](https://arxiv.org/abs/2305.18290), Rafailov et al., CC BY 4.0.*
 
 On 32 test documents, 1.0% of paragraphs came out as stray fragments, against 18.8% with Calibre ([benchmark](#benchmark)).
 
