@@ -608,6 +608,7 @@ def _math_profile(l: Line) -> tuple[float, int, bool, bool]:
     total = math = 0
     plain = []
     relation = scripts = False
+    max_sz = max((s.size for s in l.spans if s.text.strip()), default=0)
     for s in l.spans:
         t = s.text.strip()
         if not t:
@@ -619,7 +620,8 @@ def _math_profile(l: Line) -> tuple[float, int, bool, bool]:
         _cite = s.sup and not s.sub and (not _ts or (
             any(c in _ts for c in "[]()†‡*∗§‖¶") and re.fullmatch(
                 r"[\[\]()†‡*∗§‖¶,;\s\d]+(?:note\s*\d*)?", _ts)))
-        script_math = (s.sup or s.sub) and not _cite
+        really_script = s.size < max_sz * 0.9
+        script_math = (s.sup or s.sub) and not _cite and really_script
         if mf or script_math:
             math += n
         else:
@@ -648,9 +650,14 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
         narrow = l.width < max(0.5 * text_w, 150)
         has_italic = any(s.italic for s in l.spans if s.text.strip())
         no_mono = not any(s.mono for s in l.spans if s.text.strip())
-        if ok_words and narrow and (scripts or (rel and has_italic and no_mono)):
+        prose = any(w in {"where", "then", "that", "which", "since", "into", "from",
+                         "with", "hence", "thus", "when", "while", "after", "before",
+                         "also", "both", "each", "even", "only", "just", "some", "such",
+                         "image", "using", "between", "other", "given", "based"}
+                    for w in re.findall(r"[a-z]{3,}", l.text.lower()))
+        if ok_words and narrow and not prose and ((scripts and share >= 0.2) or (rel and has_italic and no_mono)):
             return True
-        return ok_words and ((share >= 0.4) or (rel and (scripts or share >= 0.15)))
+        return ok_words and ((share >= 0.4) or (not prose and rel and (scripts or share >= 0.15)))
 
     seeds = [l for l in lines if mathy(l)]
     if not seeds:
@@ -677,14 +684,16 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
                     continue
                 cy = (l.y0 + l.y1) / 2
                 near = b[1] - 1.1 * l.size <= cy <= b[3] + 1.1 * l.size
-                inside_x = l.x0 >= b[0] - 2 and l.x1 <= b[2] + 2
+                inside_x = l.x0 >= b[0] - max(body / 2, 5) and l.x1 <= b[2] + 2
                 short = len(l.text.strip()) <= 10
                 number = bool(_EQ_NUMBER.match(l.text.strip())) and l.x0 >= b[2] - 5 \
                     and min(l.y1, b[3]) - max(l.y0, b[1]) > 0.4 * l.height
                 share = _math_profile(l)[0]
                 _first = l.text.lstrip()[:1]
                 cont = (_first in "+−-×=≤≥≈≡∈⊂⊆⇒∝≠∼≜≃≪≫↦") and l.width < 0.5 * text_w
-                if (near and inside_x and (short or share >= 0.3)) or number or (near and cont):
+                above = l.y1 < b[1]
+                if (near and inside_x and (short or share >= 0.3) and not (above and share == 0)) \
+                        or number or (near and cont):
                     members.append(l)
                     b[:] = [min(b[0], l.x0), min(b[1], l.y0), max(b[2], l.x1), max(b[3], l.y1)]
         if any(id(m) in taken for m in members):

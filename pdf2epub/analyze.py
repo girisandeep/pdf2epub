@@ -1058,11 +1058,13 @@ def merge_continuations(blocks: list[Block], c: Counters) -> list[Block]:
             if p is not None:
                 gap = b.lines[0].y0 - p.lines[-1].y1 if b.lines and p.lines else 0
                 lsz = b.lines[0].size if b.lines else 12
+                eq_barrier = prev.image and prev.image.kind == "equation"
                 fig_barrier = prev.image and prev.image.kind != "equation" and gap > 3 * lsz
-                if not fig_barrier and _try_merge(p, b, c):
+                barrier = eq_barrier or fig_barrier
+                if not barrier and _try_merge(p, b, c):
                     continue
                 pt = p.text.rstrip()
-                if not fig_barrier and not CAPTION_RE.match(b.text) and not pt.endswith(TERMINAL) \
+                if not barrier and not CAPTION_RE.match(b.text) and not pt.endswith(TERMINAL) \
                         and (len(pt) < 50 or _short_fragment(b)):
                     p.lines += b.lines
                     p.full_last = b.full_last
