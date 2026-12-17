@@ -87,6 +87,7 @@ class ImageItem(Item):
     kind: str = "image"          # image | figure (rasterised vector art) | page (scan) | equation
     alt: str = ""
     latex: str = ""              # recognised LaTeX (equations, when the formula model ran)
+    eq_number: str = ""          # detected equation number, e.g. "(3)"
 
 
 @dataclass

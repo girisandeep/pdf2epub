@@ -723,6 +723,7 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
     taken: set[int] = set()
     for c, b in zip(clusters, boxes):
         members = list(c)
+        eq_num_ids: set[int] = set()
         for _ in range(2):                          # absorb fraction pieces, limits, equation numbers
             for l in lines:
                 if l in members or id(l) in taken:
@@ -753,6 +754,8 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
                         )
                         if on_prose:
                             continue
+                    if number:
+                        eq_num_ids.add(id(l))
                     members.append(l)
                     b[:] = [min(b[0], l.x0), min(b[1], l.y0), max(b[2], l.x1), max(b[3], l.y1)]
         if any(id(m) in taken for m in members):
@@ -781,9 +784,17 @@ def _display_math(page: pymupdf.Page, lines: list[Line], body: float) -> list[Im
         clip = pymupdf.Rect(b[0] - 2, b[1] - 2, b[2] + 2, b[3] + 2) & page.rect
         pix = page.get_pixmap(clip=clip, dpi=220, colorspace=pymupdf.csRGB)
         data = pix.tobytes("png")
-        alt = re.sub(r"\s+", " ", " ".join(m.text.strip() for m in sorted(members, key=lambda m: (round(m.y0 / 3), m.x0)))).replace("\ufffd", "").strip()
+        eq_no = ""
+        if eq_num_ids:
+            num_m = next(m for m in members if id(m) in eq_num_ids)
+            raw = num_m.text.strip()
+            if raw.startswith("(") and raw.endswith(")"):
+                eq_no = raw
+            else:
+                eq_no = f"({raw.strip('() ')})"
+        alt = re.sub(r"\s+", " ", " ".join(m.text.strip() for m in sorted(members, key=lambda m: (round(m.y0 / 3), m.x0)) if id(m) not in eq_num_ids)).replace("\ufffd", "").strip()
         items.append(ImageItem(bbox=bbox, page=page.number, data=data, ext="png", px_w=pix.width, px_h=pix.height,
-                               key=hashlib.sha1(data).hexdigest()[:16], kind="equation", alt=alt))
+                               key=hashlib.sha1(data).hexdigest()[:16], kind="equation", alt=alt, eq_number=eq_no))
         taken.update(id(m) for m in members)
     lines[:] = [l for l in lines if id(l) not in taken]
     return items

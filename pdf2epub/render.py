@@ -592,14 +592,13 @@ def render_blocks(blocks: list[Block], ctx: RenderCtx, *, heading_id,
             if href and im.kind == "equation":
                 w = (im.width + 4) / max(ctx.stats.body_size, 6.0)
                 mathml = to_mathml(im.latex, im.alt, altimg=href) if im.latex else None
+                no = im.eq_number or equation_number(im.alt)
                 if mathml:
-                    no = equation_number(im.alt)
                     tag = f'<span class="eqno">{escape(no)}</span>' if no else ""
                     html.append(f'<div class="equation mathml"{aid}>{mathml}{tag}</div>')
                 else:
                     alt = im.alt.replace("�", "")[:300]
                     sr = f'<span class="eq-sr">{escape(alt)}</span>' if alt.strip() else ""
-                    no = equation_number(im.alt)
                     tag = f'<span class="eqno">{escape(no)}</span>' if no else ""
                     html.append(f'<div class="equation"{aid}><img class="equation" src="{href}" alt={quoteattr(alt)} '
                                 f'role="img" style="width:{w:.2f}em"/>{sr}{tag}</div>')

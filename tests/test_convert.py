@@ -134,7 +134,9 @@ def test_display_equation_becomes_image_with_alt(pdfs):
     rep, chapters, z = run(pdfs, "equations", cover="off")
     eq = chapters[0].xpath("//x:img[@class='equation']", namespaces=NS)
     assert rep.equations == 1 and len(eq) == 1
-    assert "=" in eq[0].get("alt") and "(1)" in eq[0].get("alt")
+    assert "=" in eq[0].get("alt")
+    eqno = chapters[0].xpath("//x:span[@class='eqno']", namespaces=NS)
+    assert len(eqno) == 1 and "(1)" in eqno[0].text
     paras = [" ".join(p.itertext()) for p in chapters[0].xpath("//x:p", namespaces=NS)]
     assert len(paras) == 2 and paras[0].endswith("as follows:") and paras[1].startswith("where x and y")
     assert not chapters[0].xpath("//x:sup|//x:sub", namespaces=NS)      # no script soup left in the text
