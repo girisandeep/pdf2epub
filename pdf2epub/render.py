@@ -11,6 +11,22 @@ from .mathml import equation_number, to_mathml
 from .text import _COMPOUND_PREFIX, english_words, known_word, norm_title, strip_numbering
 
 URL_RE = re.compile(r"(?<![\w@/])((?:https?://|www\.)[^\s<>\"']+[^\s<>\"'.,;:!?)\]}])")
+
+
+def _compact_eq_numbers(raw: str) -> str:
+    """Compress consecutive equation numbers: '(2), (3), (4)' -> '(2)–(4)'."""
+    parts = [p.strip() for p in raw.split(",")]
+    nums: list[int] = []
+    for p in parts:
+        m = re.fullmatch(r"\((\d+)\)", p)
+        if not m:
+            return raw
+        nums.append(int(m.group(1)))
+    if len(nums) < 2:
+        return raw
+    if nums == list(range(nums[0], nums[-1] + 1)):
+        return f"({nums[0]})–({nums[-1]})"
+    return raw
 MAIL_RE = re.compile(r"(?<![\w.@])([\w.+-]+@[\w-]+(?:\.[\w-]+)+)")
 
 # Cross-reference patterns: "Figure 1", "Fig. 2", "Table 3", "Eq. (4)", "Section 5.1", etc.
@@ -612,7 +628,7 @@ def render_blocks(blocks: list[Block], ctx: RenderCtx, *, heading_id,
                 _eq_lead_fns = []
                 w = (im.width + 4) / max(ctx.stats.body_size, 6.0)
                 mathml = to_mathml(im.latex, im.alt, altimg=href) if im.latex else None
-                no = im.eq_number or equation_number(im.alt)
+                no = _compact_eq_numbers(im.eq_number) if im.eq_number else equation_number(im.alt)
                 if mathml:
                     tag = f'<span class="eqno">{escape(no)}</span>' if no else ""
                     html.append(f'<div class="equation mathml"{aid}>{lead}{mathml}{tag}</div>')
