@@ -1042,7 +1042,7 @@ def extract_page(doc: pymupdf.Document, pno: int, *, with_images: bool = True,
         lines = _merge_rows(raw, page_width=rect.width, col_cut=cut)
     if not pd.ocr:
         _attach_links(page, lines)
-    if regions is not None and not pd.ocr and with_images:
+    if regions is not None and with_images:
         images += _ml_formulas_figures(page, regions, lines, images, tables, body_size)
     _meta = doc.metadata or {}
     _is_mpl = "matplotlib" in (_meta.get("creator", "") + _meta.get("producer", "")).lower()
@@ -1051,7 +1051,7 @@ def extract_page(doc: pymupdf.Document, pno: int, *, with_images: bool = True,
         images += _vector_figures(page, lines, tables, images)        # heuristics catch what the model missed
         if equations and not pd.ocr:
             images += _display_math(page, lines, body_size)
-    if regions is not None and not pd.ocr:
+    if regions is not None:
         _assign_labels(lines, regions)
     if has_cm_garble and not pd.ocr and with_images:
         lines[:] = [l for l in lines if not (_line_has_cm_garble(l) or _line_cm_fraction(l) > 0.5)]
