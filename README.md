@@ -6,9 +6,10 @@ lists, tables, footnotes, figures) instead of dumping text page by page.
 ```bash
 pip install pdf2epub3            # the command and import name are both `pdf2epub`
 pip install 'pdf2epub3[ocr]'     # with RapidOCR for scanned PDFs
+pip install -U pdf2epub3         # upgrade to the latest release
 ```
 
-The PyPI project is `pdf2epub3`; the unrelated `pdf2epub` project uses the same import name, so don't install both
+The PyPI project is [`pdf2epub3`](https://pypi.org/project/pdf2epub3/); the unrelated `pdf2epub` project uses the same import name, so don't install both
 in one environment.
 
 ```bash
@@ -165,6 +166,18 @@ Reproduce with `python tests/benchmark.py` (requires Calibre, Docling and pymupd
 * Tables without any ruling lines and with no multi-line cells are not detected and stay as text.
 * Reading order for heavily irregular layouts (magazines, sidebars) is a best effort.
 * OCR quality depends on the engine; install Tesseract for the best results.
+
+## Releasing
+
+1. Bump the version in both `pyproject.toml` and `pdf2epub/__init__.py` (PyPI never accepts the same version twice).
+2. Run `pytest tests`, commit, then build and upload from a clean `dist/` (needs `pip install build twine` and a PyPI API token):
+
+```bash
+rm -rf dist && python -m build && twine check --strict dist/*
+twine upload dist/*
+```
+
+3. Tag the released commit and push: `git tag -a vX.Y.Z -m "pdf2epub3 X.Y.Z" && git push origin main vX.Y.Z`.
 
 ## License
 
